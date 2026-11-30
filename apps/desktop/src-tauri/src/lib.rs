@@ -88,6 +88,10 @@ pub fn run() {
         .collect();
 
     tauri::Builder::default()
+        // External links open in the system browser. The plugin also injects the
+        // click handler that turns `<a target="_blank">` into that call, so the
+        // web build keeps plain anchors and native new-tab behaviour.
+        .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
             let cache_path = app.path().app_data_dir()?.join("cache.json");
             let cache = Arc::new(MemoryCache::load(&cache_path));
