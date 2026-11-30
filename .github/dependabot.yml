@@ -18,6 +18,12 @@ updates:
       npm-minor:
         patterns: ['*']
         update-types: ['minor', 'patch']
+    ignore:
+      # TypeScript 7 crashes eslint-plugin-svelte's no-unused-props rule (it
+      # still expects the TS 5/6 compiler API). Remove once the plugin supports
+      # TS 7 and let the major back in.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: '/apps/site'
