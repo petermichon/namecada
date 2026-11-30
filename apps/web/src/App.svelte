@@ -3,7 +3,8 @@
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
-	import { ModeWatcher, toggleMode } from 'mode-watcher';
+	import { invoke } from '@tauri-apps/api/core';
+	import { ModeWatcher, mode, toggleMode } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import CostFilter from '$lib/components/CostFilter.svelte';
@@ -15,6 +16,15 @@
 	import { useLookup } from '$lib/useLookup.svelte';
 
 	const lookup = useLookup();
+
+	// The status bar strip above the inset web view is native, so it cannot read
+	// the CSS theme. Report the app's resolved mode; the shell repaints the
+	// window background and the system bar icons to match.
+	$effect(() => {
+		const resolved = mode.current;
+		if (!resolved || !('__TAURI_INTERNALS__' in window)) return;
+		void invoke('set_theme', { dark: resolved === 'dark' }).catch(() => {});
+	});
 
 	// Home is "no scan yet"; results is everything after.
 	const home = $derived(lookup.lastLabel === null);

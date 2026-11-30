@@ -7,11 +7,59 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 use tauri::ipc::Channel;
+#[cfg(target_os = "android")]
+use tauri::plugin::PluginHandle;
+use tauri::plugin::{Builder as PluginBuilder, TauriPlugin};
 use tauri::{Manager, State};
 
 /// SCAN_BUDGET lets the scan outlive any single request bound; the desktop
 /// keeps the channel open until it resolves or this safety stop trips.
 const SCAN_BUDGET: Duration = Duration::from_secs(24 * 60 * 60);
+
+/// ANDROID_PACKAGE is the identifier the Android plugin is registered under;
+/// the Kotlin side lives in the app module, next to MainActivity.
+#[cfg(target_os = "android")]
+const ANDROID_PACKAGE: &str = "com.namecada.app";
+
+/// ThemeBridge carries the handle used to repaint the strip above the inset
+/// WebView when the app's own theme changes, since the web view cannot reach
+/// the window background.
+#[cfg(target_os = "android")]
+struct ThemeBridge<R: tauri::Runtime>(PluginHandle<R>);
+
+fn theme_bridge<R: tauri::Runtime>() -> TauriPlugin<R> {
+    PluginBuilder::new("theme")
+        .setup(|app, api| {
+            #[cfg(target_os = "android")]
+            {
+                app.manage(ThemeBridge(
+                    api.register_android_plugin(ANDROID_PACKAGE, "ThemePlugin")?,
+                ));
+            }
+            #[cfg(not(target_os = "android"))]
+            let _ = (app, api);
+            Ok(())
+        })
+        .build()
+}
+
+/// set_theme repaints the native window background to the page background, so
+/// the status bar strip follows the app's theme rather than the system one.
+#[tauri::command]
+fn set_theme(app: tauri::AppHandle, dark: bool) -> Result<(), String> {
+    #[cfg(target_os = "android")]
+    {
+        app.state::<ThemeBridge<tauri::Wry>>()
+            .0
+            .run_mobile_plugin("setBackground", serde_json::json!({ "dark": dark }))
+            .map_err(|err| err.to_string())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = (app, dark);
+        Ok(())
+    }
+}
 
 /// AppState is built once at startup: the registry, which ids have a provider,
 /// a shared engine with its cache, and where that cache is persisted.
@@ -92,6 +140,7 @@ pub fn run() {
         // click handler that turns `<a target="_blank">` into that call, so the
         // web build keeps plain anchors and native new-tab behaviour.
         .plugin(tauri_plugin_opener::init())
+        .plugin(theme_bridge())
         .setup(move |app| {
             let cache_path = app.path().app_data_dir()?.join("cache.json");
             let cache = Arc::new(MemoryCache::load(&cache_path));
@@ -107,7 +156,7 @@ pub fn run() {
             });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![check])
+        .invoke_handler(tauri::generate_handler![check, set_theme])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
