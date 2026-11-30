@@ -39,7 +39,7 @@
 	{/if}
 {/snippet}
 
-<li>
+<li class="result-row">
 	<a
 		href={row.url}
 		target="_blank"

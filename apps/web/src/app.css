@@ -100,6 +100,13 @@
 	header {
 		min-height: var(--header-h);
 	}
+	/* The report mounts every source at once but only a screenful is visible;
+	   skipping the offscreen rows keeps a theme switch (a full style recalc)
+	   and scrolling cheap. The `auto` keyword remembers each row's real size. */
+	.result-row {
+		content-visibility: auto;
+		contain-intrinsic-size: auto 3.5rem;
+	}
 	#main {
 		scroll-margin-top: var(--header-h);
 	}
