@@ -574,10 +574,12 @@ and 243 that answer 404 for every label.
 - [ ] CSS Deck — 🕸 — `cssdeck.com/user/{name}`: WordPress fuzzy redirection —
   unknown labels 301 to unrelated blog posts (`google` lands on a Google
   Analytics post, `tim` on a CSS timetable), so this is not a profile namespace
-- [ ] Android Stack Exchange — 🕸 — `android.stackexchange.com/users/{name}`: the
-  slug is user-settable (`/users/username-settings/`) and a real vanity profile
-  did split 200/404 once, but every later request, probe and curl alike, is 429
-  behind a Cloudflare challenge, so no fixture can be captured
+- [ ] Android Stack Exchange — 🕸 — `android.stackexchange.com/users/{name}` is
+  the numeric id plus a display-name slug for canonical profiles
+  (`/users/16575/izzy`); the bare `/users/{name}` route answers 200 for some
+  display names (`izzy`) and 404 for others that exist (`matthew-read`), then
+  429 behind Cloudflare for every request from the server IP, so a 404 cannot
+  be read as free (probed 2026-11-30)
 
 - [ ] ccTLDs / new gTLDs — 🔌 — ruled out: not a distinct source — the IANA RDAP bootstrap only covers some TLDs, and any TLD it lists is already checked by the Domains provider
 - [ ] Unstoppable Domains — 🔑 — deferred: the resolver API is keyed (401 unauthenticated)
