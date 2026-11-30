@@ -102,7 +102,7 @@
 
 <ModeWatcher />
 
-<div class="flex min-h-svh flex-col bg-background text-foreground">
+<div class="flex min-h-svh flex-col bg-background pb-[env(safe-area-inset-bottom)] text-foreground">
 	<a
 		href="#main"
 		class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-30 focus:rounded-md focus:border focus:border-border focus:bg-card focus:px-3 focus:py-1.5 focus:text-sm"
