@@ -115,6 +115,10 @@ pub(crate) static CUSTOM_SPECS: &[CustomSpec] = &[
         check: check_wordpress,
     },
     CustomSpec {
+        id: "wordpress-com",
+        check: check_wordpress_com,
+    },
+    CustomSpec {
         id: "gitlab",
         check: check_gitlab,
     },

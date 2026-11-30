@@ -33,6 +33,9 @@ pub struct Source {
     /// case_sensitive keeps the label's original case for this source.
     #[serde(default)]
     pub case_sensitive: bool,
+    /// note explains why a source has no provider; shown beside "not checked".
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 /// Manifest is the complete source set.

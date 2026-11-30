@@ -584,18 +584,17 @@ and 243 that answer 404 for every label.
 - [ ] Packagist — 🔌 — composite `vendor/name`, no single-label namespace
 - [ ] Maven Central — 🔌 — composite `group:artifact`, no single-label namespace
 - [ ] Deno (`deno.land/x`) — 🕸 — `/x/{name}` 302-redirects and even taken names resolve 404, no signal
-- [ ] Docker Hub — 🔌 — composite `user/repo`, no single-label namespace
 - [ ] Flathub — 🔌 — ruled out: the app-id is reverse-DNS, not a single label, so a `{name}` probe never names a claimable app
-- [ ] LuaRocks — 🔌 — composite `owner/name`, no single-label namespace
 - [ ] Terraform Registry — 🔌 — scoped `namespace/type` path, not a single label
-- [ ] VS Code Marketplace — 🕸 — no simple API (use Open VSX)
+- [ ] VS Code Marketplace — 🔌 — extension ids are `publisher.extension`, not a
+  single label; Open VSX already covers the namespace
 - [ ] JetBrains Marketplace — 🔌 — ruled out: `/api/searchPlugins?search=` is a fuzzy substring search, not an exact-name signal, and plugin ids are numeric
 - [ ] Figma Community — 🕸 — no public API
 - [ ] 99designs — 🕸 — re-checked server-side (2026-11): from a non-US egress `99designs.com/profiles/{name}` GeoIP-redirects to `en.99designs.fr`, which 404s every name including `99designs` itself, so status alone cannot separate taken from free; needs a locale-pinned host, deferred, not ported
-- [ ] Shopify App Store — 🕸 — re-checked server-side (2026-11): `apps.shopify.com/{slug}` 404s for both a known app and a fake slug on the probed shapes, so there is no confirmed signal
 - [ ] Nostr (NIP-05) — 🔌 — ruled out: names are per-domain (`https://{domain}/.well-known/nostr.json?name={name}`), not a global namespace, so no single-label source exists to probe
 - [ ] Fandom — 🕸 — re-checked server-side (2026-11): `{name}.fandom.com` is wildcard DNS and every host answers 403 (Cloudflare) for real and fake names alike, so there is no signal
-- [ ] Bilibili — 🕸 — API returns 412 (banned)
+- [ ] Bilibili — 🔌 — profile URLs are numeric user ids, not a claimable label
+  (the API also returns 412)
 - [ ] Discord — 🕸 — usernames have no public API
 
 - [ ] Hashnode — 🕸 — the GraphQL host 301s (reads now paid) and `hashnode.com/{name}` is an always-200 SPA, so no signal
@@ -608,7 +607,8 @@ and 243 that answer 404 for every label.
 - [ ] Pinterest — 🕸 — keyless pass: every name returns 200 (JS/SPA shell), so no status signal; needs a key or a scrape — deferred, not ported
 - [ ] Medium — 🕸 — keyless pass: 403 (bot-block) for both real and fake names, so no status signal; needs a key or a scrape — deferred, not ported
 - [ ] OpenSea — 🕸 — re-checked server-side (2026-11): the whole site now sits behind a Cloudflare interstitial, so `opensea.io/{name}` returns 403 "Just a moment…" for both real and fake names (curl with browser headers, a real browser, and an unrelated third-party proxy were all challenged), so there is no status signal; deferred, not ported
-- [ ] XDA Forums — 🕸 — Cloudflare-blocked (403)
+- [ ] XDA Forums — 🔌 — member pages are numeric ids, so there is no label to
+  probe
 - [ ] USPTO (trademarks) — 🔌 — class-based, fuzzy-similarity trademark search; not a
   single claimable label, so it cannot answer name availability. Re-probed
   2026-11-25: `tsdrapi.uspto.gov/ts/cd/casestatus/…` is now **keyed** (401,
@@ -626,9 +626,9 @@ and 243 that answer 404 for every label.
 - [ ] TMview (EUIPO aggregator) — 🔌 — trademark registers by class, not a name
   namespace; re-probed 2026-11-25: `tmdn.org/tmview/api/…` is rejected by the WAF
   ("Request Rejected"), so even a scraping route has no signal
-- [ ] WIPO Global Brand Database — 🕸 — re-probed 2026-11-25: 200 HTML gated by an
-  altcha proof-of-work challenge, so no keyless signal and still class-based
-  search underneath
+- [ ] WIPO Global Brand Database — 🔌 — brand search is class-based: the same
+  mark can exist in many classes, so it is not a single claimable namespace
+  (also behind an altcha proof-of-work challenge)
 - [ ] SEC EDGAR — 🔌 — keyless (descriptive User-Agent) but not a claimable namespace: it indexes issuer/filing names, which you cannot register
 - [ ] Uneed — 🔌 — ruled out: `uneed.best/tool/{name}` is a product-directory slug submitted by makers, not a user namespace; `google` is only a queued listing ("Launching Soon", no launch date), so a 200 records that some product once took the slug and not that anyone holds the label
 - [ ] Vidyard — 🔌 — ruled out: `vidyard.com/{name}` is the WordPress marketing site, and `google` only 301s to an uploaded media file (`/wp-content/uploads/google.svg`, 200 `image/svg+xml`) while an arbitrary label 301s to `www.vidyard.com/{name}`, which 404s — the split is a static-asset artifact, and public Vidyard pages are addressed by opaque ids, not a claimable handle
@@ -637,11 +637,12 @@ and 243 that answer 404 for every label.
 - [ ] Zeerk — 🔌 — ruled out: `zeerk.com/{name}` is a keyword search, not a username namespace — `google` 301s to a matching gig page (`/job/lead-generation/google-ads-adwords-ppc-campaign-setup-from-scratch-for-more-leads-sales/`, whose title is about Google Ads), while `microsoft`, `acme` and a fake label 404. A 200 means some service listing matched the query, not that anyone holds the label
 - [ ] Home Assistant Integrations — 🔌 — ruled out: `home-assistant.io/integrations/{name}` is the documentation page for a component id that already exists in Home Assistant's source tree (`/integrations/hue/`), not a label anyone claims; a 200 only means the integration ships, so there is nothing to register and the 200/404 split is a docs index
 - [ ] Crunchbase — 🕸
-- [ ] US state business registries — 🕸
+- [ ] US state business registries — 🔌 — company names, registered per state
+  and not unique across them
 - [ ] Chrome Web Store — 🔌 — ruled out: extension names are display names and items are keyed by a 32-character id, so there is no claimable label; every name also answers 302
 - [ ] Edge Add-ons — 🔌 — ruled out: same shape as the Chrome Web Store — display names plus product ids, so there is no claimable label; every name also answers 200
-- [ ] Apple App Store — 🕸
-- [ ] Google Play — 🕸
+- [ ] Apple App Store — 🔌 — apps are addressed by bundle ids, not usernames
+- [ ] Google Play — 🔌 — apps are package ids (`com.example.app`), not usernames
 - [x] Steam — ✅ — `steamcommunity.com/id/{name}?xml=1` (body signal: a taken custom id reports a `<steamID64>` element, a free one an `<error>` element; both are 200, so status alone has no signal)
 - [ ] Epic Games — 🕸
 - [ ] Patreon — 🕸 — bot-blocked: 403 for both real and fake names, so no signal
@@ -671,14 +672,13 @@ and 243 that answer 404 for every label.
   account name, already covered by the GitHub provider; redundant.
 - [ ] GitLab Pages — 🔌 — `{name}.gitlab.io` — the subdomain *is* the GitLab
   account name, already covered by the GitLab provider; redundant.
-- [ ] Gradle Plugin Portal — 🕸 — no usable API
-- [ ] Ansible Galaxy — 🔌 — scoped `namespace/name`, not a single label
-- [ ] Puppet Forge — 🕸 — requires owner-name slug
+- [ ] Gradle Plugin Portal — 🔌 — plugin ids are dotted (`org.example.plugin`),
+  not a single label
 - [ ] Elm packages — 🔌 — `author/project`, not a single label
 - [ ] Quay (containers) — 🕸 — no public user endpoint
-- [ ] Meteor — 🕸 — no API
+- [ ] Meteor — 🔌 — Atmosphere packages are `author:package`, not a single label
 - [ ] Nimble (Nim) — 🕸 — 502
-- [ ] Crystal Shards — 🕸 — no endpoint
+- [ ] Crystal Shards — 🔌 — shards are `owner/repo`, not a single label
 - [ ] npm users — 🕸 — `www.npmjs.com/~{name}` is a Cloudflare challenge (403 for
   both real and fake); `registry.npmjs.org/-/user/org.couchdb.user:{name}` is 401
   for both (auth required, no CORS); `/-/v1/search?text=maintainer:{name}` has CORS
@@ -692,24 +692,29 @@ and 243 that answer 404 for every label.
 - [ ] WhatsApp — 🔌 — phone-based, no username
 - [ ] Gmail — 🕸 — the local part of `{name}@gmail.com` is unique and claimable, but availability exists only inside the bot-protected signup flow, which this repo won't scrape; the old keyless probe `mail.google.com/mail/gxlu?email={name}@gmail.com` now returns 204 with no `COMPASS` cookie for real and fake addresses alike (2026-11); dots and `+suffix` are normalized, so a literal local-part check would be wrong even if it worked
 - [ ] Proton Mail — 🕸 — deferred: no public availability API. `account.proton.me/api/core/v4/users/available?Name={name}` needs an `x-pm-appversion` header plus an anonymous session (`POST /api/auth/v4/sessions`); with one, every name — including long random ones — returns 409 "Username already used", so taken/free is unverified. The endpoint is undocumented and version-gated, and the namespace is `local@domain` (proton.me/protonmail.com/pm.me/protonmail.ch), not a bare label
-- [ ] Quora — 🕸
-- [ ] Beehiiv — 🕸
-- [ ] Ghost — 🕸
-- [ ] WordPress.com — 🕸 — wildcard DNS
+- [ ] Quora — 🕸 — `{name}.quora.com` always points to the same Cloudflare
+  servers, for real names and made-up names alike, so DNS can't tell them
+  apart. Both the subdomain and `www.quora.com/profile/{Name}` give the same
+  Cloudflare 403 block for real and fake names (probed 2026-11-30)
+- [ ] Beehiiv — 🕸 — `{name}.beehiiv.com` is a Cloudflare 403 for real and
+  made-up names alike (probed 2026-11-30)
+- [x] WordPress.com — ✅ — `{name}.wordpress.com/` (200 taken / 302 to
+  `/typo/?subdomain={name}` free / 301 to a custom domain taken; redirects are
+  not followed, so the target is the verdict; probed 2026-11-30 on two networks;
+  4–63 characters: the minimum is WordPress.com's documented site-name rule, the
+  maximum is the DNS label limit)
 - [x] Tumblr — ✅ — `{name}.tumblr.com` (200 taken / 404 free; re-probed 2026-11-25, the subdomain host now answers without a challenge; a blog on a custom domain 302s and reads as unknown rather than free)
 - [x] Vimeo — ✅ — `vimeo.com/{name}` (keyless profile: 200 taken / 404 free; status-only, the 403 wall noted in 2026-11 is gone as of 2026-11-25)
 - [ ] Odysee / LBRY — 🕸 — no usable API
 - [ ] VK — 🔑 — keyless profile pages answer 200 for real and fake names alike (the same generic shell) and 404 only for some names, so status has no signal; the availability API needs a token — deferred, not ported
 - [ ] Weibo — 🕸
-- [ ] Zhihu — 🕸
-- [ ] Douyin — 🕸
+- [ ] Douyin — 🔌 — profile URLs are numeric user ids
 - [ ] Line — 🔑
 - [ ] Kakao — 🔑
 - [ ] Matrix — 🕸 — inconclusive: availability is a per-homeserver localpart, and the register/available endpoint only answers on open-registration servers (see plan/results/P2.md)
 - [ ] Revolt — 🕸 — the profile route 301s, so no status signal
 - [ ] Guilded — 🕸 — re-checked server-side (2026-11): `guilded.gg/{name}` 200s for real and fake names, so there is no signal
 - [ ] OpenNIC — 🕸 — the peerage TLDs are a real namespace, but the public DoH endpoints are dead (2026-11), so there is no keyless resolver; re-check before promoting
-- [ ] Ko-fi — 🕸 — redirects, no signal
 - [ ] Buy Me a Coffee — 🕸 — re-checked server-side (2026-11): `buymeacoffee.com/{name}` 404s for real and fake names alike, so there is no signal
 - [ ] Lemon Squeezy — 🕸 — inconsistent: 200 for some stores, 403 (bot wall) for others, 404 for the rest, so there is no reliable status signal
 - [ ] thanks.dev — 🕸 — Cloudflare-blocked (403)
@@ -718,7 +723,6 @@ and 243 that answer 404 for every label.
 - [ ] Audiomack — 🕸 — redirects
 - [ ] Last.fm — 🔑 — the keyless profile route now bot-challenges (`last.fm/user/{name}` returns Cloudflare "Client Challenge" with 200 for every name), so it would need the keyed API (`ws.audioscrobbler.com/2.0/?method=user.getinfo&user={name}&api_key={key}`); deferred
 - [ ] Letterboxd — 🕸 — re-checked server-side (2026-11): Cloudflare challenge (403) for real and fake profiles
-- [ ] MyAnimeList — 🕸 — Jikan API unavailable
 - [ ] Trakt — 🔑
 - [ ] Genius — 🔑
 
@@ -727,8 +731,7 @@ and 243 that answer 404 for every label.
 - [ ] Observable — 🕸 — re-checked server-side (2026-11): 429 Vercel Security Checkpoint for real and fake profiles, so there is no signal
 - [ ] Wellfound (AngelList) — 🕸 — re-checked server-side (2026-11): `wellfound.com/u/{name}` 404s for a real and a fake profile alike, so there is no usable shape
 - [ ] HelloWork — 🔌 — job board; no public username namespace/API
-- [ ] Fiverr — 🕸 — re-checked server-side (2026-11): 403 ("It needs a human touch") for fake sellers, so there is no signal
-- [ ] Upwork — 🕸
+- [ ] Upwork — 🔌 — freelancer pages are generated ids, not a claimable handle
 - [ ] Polywork — 🕸 — re-checked server-side (2026-11): the host no longer answers (connection failure), so it is not viable
 - [ ] freedns.afraid.org — 🔌 — ruled out: FreeDNS hostnames live under shared
   domains (`{name}.{shared-domain}`), not `{name}.freedns.afraid.org`, so a

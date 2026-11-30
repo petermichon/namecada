@@ -17,6 +17,8 @@ export interface ManifestSource {
 	url: string;
 	paid: boolean;
 	checked: boolean;
+	// note explains why a deferred source is not checked.
+	note?: string;
 }
 
 export interface ManifestEvent {

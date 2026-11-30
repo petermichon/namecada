@@ -219,7 +219,8 @@ export class Lookup {
 				name: event.label || label,
 				url: source.url,
 				status: source.checked ? ('pending' as const) : ('unsupported' as const),
-				paid: source.paid
+				paid: source.paid,
+				detail: source.note
 			}));
 			return;
 		}

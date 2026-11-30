@@ -28,6 +28,9 @@ pub struct SourceEvent<'a> {
     pub url: String,
     pub paid: bool,
     pub checked: bool,
+    /// note is the reason a deferred source is not checked, if one is recorded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<&'a str>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -83,6 +86,7 @@ impl<'a> SourceEvent<'a> {
         url_template: &str,
         paid: bool,
         checked: bool,
+        note: Option<&'a str>,
         label: &str,
     ) -> Self {
         Self {
@@ -91,6 +95,7 @@ impl<'a> SourceEvent<'a> {
             url: url_template.replace("%s", label),
             paid,
             checked,
+            note,
         }
     }
 }
@@ -127,6 +132,7 @@ pub fn source_events<'a>(
                 &source.url_template,
                 source.paid,
                 checked.contains(&source.id),
+                source.note.as_deref(),
                 label,
             )
         })

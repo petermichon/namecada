@@ -518,6 +518,19 @@
       "keyed": false
     },
     {
+      "id": "wordpress-com",
+      "platform": "wordpress-com",
+      "platformName": "WordPress.com",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.wordpress.com/",
+      "urlTemplate": "https://%s.wordpress.com/",
+      "paid": false,
+      "minLength": 4,
+      "maxLength": 63,
+      "keyed": false
+    },
+    {
       "id": "openvsx",
       "platform": "openvsx",
       "platformName": "Open VSX",
@@ -820,7 +833,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "kaggle",
@@ -1315,7 +1329,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": true
+      "keyed": true,
+      "note": "needs a key"
     },
     {
       "id": "twitch",
@@ -1342,7 +1357,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": true
+      "keyed": true,
+      "note": "needs a key"
     },
     {
       "id": "opencorporates",
@@ -1355,7 +1371,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": true
+      "keyed": true,
+      "note": "needs a key"
     },
     {
       "id": "unstoppable-domains",
@@ -1368,7 +1385,8 @@
       "paid": true,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "needs a key"
     },
     {
       "id": "product-hunt",
@@ -1381,7 +1399,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "needs a key"
     },
     {
       "id": "tumblr",
@@ -1407,7 +1426,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "needs a key"
     },
     {
       "id": "line",
@@ -1420,7 +1440,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "needs a login"
     },
     {
       "id": "kakao",
@@ -1433,7 +1454,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "needs a login"
     },
     {
       "id": "lastfm",
@@ -1446,7 +1468,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "trakt",
@@ -1459,7 +1482,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "needs a key"
     },
     {
       "id": "genius",
@@ -1472,7 +1496,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "needs a key"
     },
     {
       "id": "strava",
@@ -1498,7 +1523,50 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
+    },
+    {
+      "id": "hashnode",
+      "platform": "hashnode",
+      "platformName": "Hashnode",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://hashnode.com/@google",
+      "urlTemplate": "https://hashnode.com/@%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "page loads for any name"
+    },
+    {
+      "id": "quora",
+      "platform": "quora",
+      "platformName": "Quora",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.quora.com/",
+      "urlTemplate": "https://%s.quora.com/",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "blocked by Cloudflare"
+    },
+    {
+      "id": "beehiiv",
+      "platform": "beehiiv",
+      "platformName": "Beehiiv",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.beehiiv.com/",
+      "urlTemplate": "https://%s.beehiiv.com/",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "blocked by Cloudflare"
     },
     {
       "id": "patreon",
@@ -1511,7 +1579,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "kickstarter",
@@ -1524,7 +1593,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "vimeo",
@@ -1550,7 +1620,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "codesandbox",
@@ -1563,7 +1634,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "npm-users",
@@ -1576,7 +1648,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "pypi-users",
@@ -1589,7 +1662,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "swift-package-index",
@@ -1615,7 +1689,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "no public API"
     },
     {
       "id": "linkedin",
@@ -1628,7 +1703,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "login wall"
     },
     {
       "id": "figma",
@@ -1641,7 +1717,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "no public API"
     },
     {
       "id": "minecraft",
@@ -1667,7 +1744,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "wildcard DNS"
     },
     {
       "id": "epic-games",
@@ -1680,7 +1758,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "no keyless signal"
     },
     {
       "id": "etsy",
@@ -1693,7 +1772,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "ebay",
@@ -1706,7 +1786,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "imdb",
@@ -1719,7 +1800,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "no keyless signal"
     },
     {
       "id": "bandcamp",
@@ -1758,7 +1840,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot wall"
     },
     {
       "id": "observable",
@@ -1771,7 +1854,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "bot checkpoint"
     },
     {
       "id": "reddit",
@@ -1785,7 +1869,8 @@
       "minLength": 0,
       "maxLength": 0,
       "keyed": false,
-      "chars": "underscore"
+      "chars": "underscore",
+      "note": "always 200"
     },
     {
       "id": "tiktok",
@@ -1853,7 +1938,8 @@
       "paid": false,
       "minLength": 0,
       "maxLength": 0,
-      "keyed": false
+      "keyed": false,
+      "note": "login redirect"
     },
     {
       "id": "snapchat",
@@ -1881,7 +1967,8 @@
       "minLength": 0,
       "maxLength": 0,
       "keyed": false,
-      "chars": "underscore"
+      "chars": "underscore",
+      "note": "always 200"
     },
     {
       "id": "9gag",
@@ -6959,6 +7046,398 @@
       "minLength": 0,
       "maxLength": 0,
       "keyed": false
+    },
+    {
+      "id": "canva",
+      "platform": "canva",
+      "platformName": "Canva",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://www.canva.com/google",
+      "urlTemplate": "https://www.canva.com/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "bot wall"
+    },
+{
+      "id": "appsumo",
+      "platform": "appsumo",
+      "platformName": "AppSumo",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://appsumo.com/products/google/",
+      "urlTemplate": "https://appsumo.com/products/%s/",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "chess-com-club",
+      "platform": "chess-com-club",
+      "platformName": "Chess.com Club",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://www.chess.com/club/google",
+      "urlTemplate": "https://www.chess.com/club/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "cssdeck",
+      "platform": "cssdeck",
+      "platformName": "CSS Deck",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://cssdeck.com/user/google",
+      "urlTemplate": "https://cssdeck.com/user/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "deno-x",
+      "platform": "deno-x",
+      "platformName": "Deno",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://deno.land/x/google",
+      "urlTemplate": "https://deno.land/x/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "99designs",
+      "platform": "99designs",
+      "platformName": "99designs",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://99designs.com/profiles/google",
+      "urlTemplate": "https://99designs.com/profiles/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "crunchbase",
+      "platform": "crunchbase",
+      "platformName": "Crunchbase",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://www.crunchbase.com/organization/google",
+      "urlTemplate": "https://www.crunchbase.com/organization/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "bot wall"
+    },
+{
+      "id": "indiegogo",
+      "platform": "indiegogo",
+      "platformName": "Indiegogo",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://www.indiegogo.com/individuals/google",
+      "urlTemplate": "https://www.indiegogo.com/individuals/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "bot wall"
+    },
+{
+      "id": "quay",
+      "platform": "quay",
+      "platformName": "Quay",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://quay.io/organization/google",
+      "urlTemplate": "https://quay.io/organization/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "nimble",
+      "platform": "nimble",
+      "platformName": "Nimble",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://nimble.directory/pkg/google",
+      "urlTemplate": "https://nimble.directory/pkg/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "server error"
+    },
+{
+      "id": "odysee",
+      "platform": "odysee",
+      "platformName": "Odysee",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://odysee.com/@google",
+      "urlTemplate": "https://odysee.com/@%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "weibo",
+      "platform": "weibo",
+      "platformName": "Weibo",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://weibo.com/google",
+      "urlTemplate": "https://weibo.com/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "revolt",
+      "platform": "revolt",
+      "platformName": "Revolt",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://revolt.chat/@google",
+      "urlTemplate": "https://revolt.chat/@%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "guilded",
+      "platform": "guilded",
+      "platformName": "Guilded",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://www.guilded.gg/google",
+      "urlTemplate": "https://www.guilded.gg/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "buymeacoffee",
+      "platform": "buymeacoffee",
+      "platformName": "Buy Me a Coffee",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://buymeacoffee.com/google",
+      "urlTemplate": "https://buymeacoffee.com/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "bot wall"
+    },
+{
+      "id": "thanksdev",
+      "platform": "thanksdev",
+      "platformName": "thanks.dev",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://thanks.dev/google",
+      "urlTemplate": "https://thanks.dev/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "bot wall"
+    },
+{
+      "id": "paypal-me",
+      "platform": "paypal-me",
+      "platformName": "PayPal.me",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://paypal.me/google",
+      "urlTemplate": "https://paypal.me/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "audiomack",
+      "platform": "audiomack",
+      "platformName": "Audiomack",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://audiomack.com/google",
+      "urlTemplate": "https://audiomack.com/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "letterboxd",
+      "platform": "letterboxd",
+      "platformName": "Letterboxd",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://letterboxd.com/google/",
+      "urlTemplate": "https://letterboxd.com/%s/",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "bot wall"
+    },
+{
+      "id": "polywork",
+      "platform": "polywork",
+      "platformName": "Polywork",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://www.polywork.com/google",
+      "urlTemplate": "https://www.polywork.com/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "host is down"
+    },
+{
+      "id": "js-org",
+      "platform": "js-org",
+      "platformName": "js.org",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.js.org",
+      "urlTemplate": "https://%s.js.org",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "is-a-dev",
+      "platform": "is-a-dev",
+      "platformName": "is-a.dev",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.is-a.dev",
+      "urlTemplate": "https://%s.is-a.dev",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "notion-site",
+      "platform": "notion-site",
+      "platformName": "Notion",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.notion.site",
+      "urlTemplate": "https://%s.notion.site",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "imgur",
+      "platform": "imgur",
+      "platformName": "Imgur",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://imgur.com/user/google",
+      "urlTemplate": "https://imgur.com/user/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "always 200"
+    },
+{
+      "id": "wix",
+      "platform": "wix",
+      "platformName": "Wix",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.wixsite.com",
+      "urlTemplate": "https://%s.wixsite.com",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "squarespace",
+      "platform": "squarespace",
+      "platformName": "Squarespace",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.squarespace.com",
+      "urlTemplate": "https://%s.squarespace.com",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "chatgpt",
+      "platform": "chatgpt",
+      "platformName": "ChatGPT",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://chatgpt.com/u/google",
+      "urlTemplate": "https://chatgpt.com/u/%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "404 for every name"
+    },
+{
+      "id": "perplexity",
+      "platform": "perplexity",
+      "platformName": "Perplexity",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://www.perplexity.ai/@google",
+      "urlTemplate": "https://www.perplexity.ai/@%s",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false,
+      "note": "bot wall"
     }
   ]
 }

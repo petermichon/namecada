@@ -234,6 +234,30 @@ pub(crate) fn check_bandcamp(
     }
 }
 
+/// WordPress.com answers 200 for a blog that exists and redirects a free name
+/// to its `/typo/?subdomain=` explainer, so the redirect target is the verdict.
+/// A claimed blog that moved to a custom domain answers 301 to that domain,
+/// which also means taken.
+pub(crate) fn check_wordpress_com(
+    _: &Source,
+    transport: &dyn Transport,
+    label: &str,
+) -> Result<Outcome, Error> {
+    let url = format!("https://{label}.wordpress.com/");
+    let response = get_once(transport, &url, DEFAULT_ACCEPT)?;
+    match (response.status, response.headers.get("location")) {
+        (200, _) => Ok(taken()),
+        (301 | 302 | 303 | 307 | 308, Some(location)) => {
+            if location.to_ascii_lowercase().contains("/typo/") {
+                Ok(available())
+            } else {
+                Ok(taken())
+            }
+        }
+        _ => Ok(unknown()),
+    }
+}
+
 pub(crate) fn normalize_space(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -366,5 +390,48 @@ mod tests {
         );
         assert_eq!(outcome("Threads &#x2022; Log in"), Status::Available);
         assert_eq!(outcome("Threads"), Status::Unknown);
+    }
+
+    /// WordPress.com answers 200 for a live blog, 301 for one that moved to a
+    /// custom domain, 302 to its `/typo/` explainer for a free name, and
+    /// anything else is no signal.
+    #[test]
+    fn wordpress_com_reads_the_redirect_target() {
+        fn outcome(status: u16, location: Option<&str>) -> Status {
+            let fixture: Fixture = serde_json::from_value(serde_json::json!({
+                "source": "wordpress-com",
+                "platform": "wordpress-com",
+                "label": "acema",
+                "name": "acema",
+                "url": "https://acema.wordpress.com/",
+                "requests": [{
+                    "method": "GET",
+                    "url": "https://acema.wordpress.com/",
+                    "response": {
+                        "status": status,
+                        "headers": location.map(|l| serde_json::json!({ "location": l })),
+                        "body": ""
+                    }
+                }]
+            }))
+            .expect("fixture");
+            let transport = ReplayTransport::new(&fixture);
+            let source = Manifest::embedded()
+                .expect("manifest")
+                .source("wordpress-com")
+                .expect("wordpress-com source")
+                .clone();
+            check_wordpress_com(&source, &transport, "acema")
+                .expect("check")
+                .status
+        }
+
+        assert_eq!(outcome(200, None), Status::Taken);
+        assert_eq!(outcome(301, Some("http://matt.blog/")), Status::Taken);
+        assert_eq!(
+            outcome(302, Some("https://wordpress.com/typo/?subdomain=acema")),
+            Status::Available
+        );
+        assert_eq!(outcome(403, None), Status::Unknown);
     }
 }
