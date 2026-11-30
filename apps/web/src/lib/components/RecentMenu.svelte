@@ -62,8 +62,10 @@
 					onclick={() => {
 						close(true);
 						onpick(label);
-					}}>{label}</button
+					}}
 				>
+					{label}
+				</button>
 			{:else}
 				<p class="px-3 py-2 text-sm text-muted-foreground">No recent checks.</p>
 			{/each}
