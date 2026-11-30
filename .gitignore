@@ -19,6 +19,8 @@ __pycache__/
 /apps/site/dist/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/schemas/
+# The dev wrapper writes the debug-only launcher label here.
+apps/desktop/src-tauri/gen/android/app/src/debug/
 
 # todoworker queue
 plan/PLAN.md
