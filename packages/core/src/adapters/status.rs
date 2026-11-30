@@ -199,6 +199,7 @@ static SPECS: &[StatusSpec] = &[
     spec("substack", "https://%s.substack.com/"),
     spec("shopify", "https://%s.myshopify.com/"),
     spec("weebly", "https://%s.weebly.com/"),
+    spec("framer", "https://%s.framer.ai/"),
     spec("9gag", "https://9gag.com/u/%s"),
     spec("about-me", "https://about.me/%s"),
     spec("clubhouse", "https://clubhouse.com/@%s"),

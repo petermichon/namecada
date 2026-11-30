@@ -1188,6 +1188,19 @@
       "keyed": false
     },
     {
+      "id": "framer",
+      "platform": "framer",
+      "platformName": "Framer",
+      "name": "google",
+      "nameTemplate": "%s",
+      "url": "https://google.framer.ai/",
+      "urlTemplate": "https://%s.framer.ai/",
+      "paid": false,
+      "minLength": 0,
+      "maxLength": 0,
+      "keyed": false
+    },
+    {
       "id": "euorg",
       "platform": "euorg",
       "platformName": "eu.org",
