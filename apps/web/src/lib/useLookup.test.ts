@@ -29,6 +29,7 @@ function manifest(
 		url: string;
 		paid?: boolean;
 		checked?: boolean;
+		selected?: boolean;
 	}>,
 	label = 'acema'
 ): string {
@@ -65,7 +66,7 @@ function result(
 
 function stubApi(body: string) {
 	return vi.fn((input: unknown) => {
-		if (String(input).includes('/v1/check?name=')) {
+		if (String(input).includes('/v1/check')) {
 			return Promise.resolve(new Response(body, { status: 200 }));
 		}
 		return Promise.resolve(new Response(null, { status: 404 }));
@@ -430,6 +431,65 @@ describe('check', () => {
 		});
 	});
 
+	it('keeps the selected sources plus every deferred one', async () => {
+		const body =
+			[
+				manifest([
+					{
+						id: 'npm',
+						platformName: 'npm',
+						url: 'https://npmjs.com/acema',
+						selected: true
+					},
+					{
+						id: 'lemmy',
+						platformName: 'Lemmy',
+						url: 'https://lemmy.world/u/acema',
+						selected: false
+					},
+					{
+						id: 'tiktok',
+						platformName: 'TikTok',
+						url: 'https://tiktok.com/@acema',
+						checked: false
+					}
+				]),
+				result('npm', 'npm', 'available'),
+				JSON.stringify({ type: 'done' })
+			].join('\n') + '\n';
+		vi.stubGlobal('fetch', stubApi(body));
+
+		const lookup = new Lookup();
+		lookup.input = 'acema';
+		lookup.check({ sync: false });
+
+		await vi.waitFor(() => expect(lookup.loading).toBe(false));
+
+		expect(lookup.rows.map((r) => r.id)).toEqual(['npm', 'tiktok']);
+		expect(lookup.sourcesSelected).toBe(1);
+		expect(lookup.sourcesTotal).toBe(2);
+	});
+
+	it('tracks the explicit selection when sources are toggled', () => {
+		const lookup = new Lookup();
+		lookup.sources = [
+			{ id: 'npm', platformName: 'npm', selected: true },
+			{ id: 'lemmy', platformName: 'Lemmy', selected: false }
+		];
+
+		lookup.toggleSource('lemmy');
+		expect(lookup.sourcesSelected).toBe(2);
+		expect(lookup.selection).toEqual(['npm', 'lemmy']);
+
+		lookup.clearSources();
+		expect(lookup.sourcesSelected).toBe(0);
+		expect(lookup.selection).toEqual([]);
+
+		lookup.useDefaultSources();
+		expect(lookup.selection).toBeNull();
+		lookup.goHome();
+	});
+
 	it('streams from an injected client, independent of HTTP', async () => {
 		const lines = [
 			manifest([{ id: 'npm', platformName: 'npm', url: 'https://npmjs.com/acema' }]),
@@ -549,7 +609,7 @@ describe('check', () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn((input: unknown) => {
-				if (!String(input).includes('/v1/check?name=')) {
+				if (!String(input).includes('/v1/check')) {
 					return Promise.resolve(new Response(null, { status: 404 }));
 				}
 				calls += 1;
@@ -576,7 +636,7 @@ describe('check', () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn((input: unknown) => {
-				if (!String(input).includes('/v1/check?name=')) {
+				if (!String(input).includes('/v1/check')) {
 					return Promise.resolve(new Response(null, { status: 404 }));
 				}
 				calls += 1;

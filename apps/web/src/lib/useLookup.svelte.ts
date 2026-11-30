@@ -7,6 +7,7 @@ import {
 	type StreamOptions
 } from './api';
 import { loadRecent, rememberLabel, clearRecent as clearStoredRecent } from './recent';
+import { loadSelection, saveSelection, type SourceChoice } from './selection';
 import { toLabel, type CostFilter } from './rows';
 import {
 	announce,
@@ -53,6 +54,12 @@ export class Lookup {
 	lastLabel = $state<string | null>(toLabel(queryParam()));
 	filter = $state<Filter>([...DEFAULT_FILTER]);
 	cost = $state<CostFilter>([...DEFAULT_COST]);
+	// selection is the user's source list; null means "use the default set".
+	selection = $state<string[] | null>(loadSelection());
+	// sources mirrors the checkable rows for the picker, in manifest order.
+	sources = $state<SourceChoice[]>([]);
+	sourcesTotal = $derived(this.sources.length);
+	sourcesSelected = $derived(this.sources.filter((source) => source.selected).length);
 	// recent is the landing page's list of previous searches, newest first.
 	recent = $state<string[]>(loadRecent());
 
@@ -65,6 +72,7 @@ export class Lookup {
 	// running and the client asks for the remainder instead of settling.
 	#next: StreamOptions | null = null;
 	#timer: ReturnType<typeof setTimeout> | null = null;
+	#selectTimer: ReturnType<typeof setTimeout> | null = null;
 	#inFlight = 0;
 	#client: CheckClient;
 
@@ -75,6 +83,10 @@ export class Lookup {
 	// reset abandons any in-flight scan and clears the per-scan feedback.
 	#reset(): void {
 		this.#clearTimer();
+		if (this.#selectTimer !== null) {
+			clearTimeout(this.#selectTimer);
+			this.#selectTimer = null;
+		}
 		this.#controller?.abort();
 		this.#controller = null;
 		this.#inFlight = 0;
@@ -121,6 +133,38 @@ export class Lookup {
 		this.#stream(label, generation);
 	};
 
+	// setSelection stores the new list and re-checks shortly after the last
+	// toggle, so dragging through the picker costs one scan, not one per click.
+	#select(ids: string[] | null): void {
+		this.selection = ids;
+		saveSelection(ids);
+		if (this.#selectTimer !== null) clearTimeout(this.#selectTimer);
+		this.#selectTimer = setTimeout(() => {
+			this.#selectTimer = null;
+			if (this.lastLabel) this.check({ sync: false });
+		}, 250);
+	}
+
+	toggleSource = (id: string): void => {
+		const sources = this.sources.map((source) =>
+			source.id === id ? { ...source, selected: !source.selected } : source
+		);
+		this.sources = sources;
+		this.#select(sources.filter((source) => source.selected).map((source) => source.id));
+	};
+
+	selectAllSources = (): void => {
+		this.sources = this.sources.map((source) => ({ ...source, selected: true }));
+		this.#select(this.sources.map((source) => source.id));
+	};
+
+	clearSources = (): void => {
+		this.sources = this.sources.map((source) => ({ ...source, selected: false }));
+		this.#select([]);
+	};
+
+	useDefaultSources = (): void => this.#select(null);
+
 	// stream runs one scan. The generation guard stops a stale stream from
 	// writing rows once a newer check has started.
 	#clearTimer(): void {
@@ -153,7 +197,7 @@ export class Lookup {
 					this.#apply(event, label);
 				},
 				ac.signal,
-				options
+				{ sources: this.selection ?? undefined, ...options }
 			)
 			.then(() => {
 				if (ac.signal.aborted || generation !== this.#generation) return;
@@ -212,16 +256,26 @@ export class Lookup {
 
 	#apply(event: CheckEvent, label: string): void {
 		if (event.type === 'manifest') {
-			this.rows = event.sources.map((source) => ({
+			const selected = event.sources.filter((source) => source.checked);
+			this.sources = selected.map((source) => ({
 				id: source.id,
-				platform: source.id,
 				platformName: source.platformName,
-				name: event.label || label,
-				url: source.url,
-				status: source.checked ? ('pending' as const) : ('unsupported' as const),
-				paid: source.paid,
-				detail: source.note
+				selected: source.selected !== false
 			}));
+			// Unselected sources are outside the current list, so they are not rows
+			// at all; the deferred ones (no provider) stay visible either way.
+			this.rows = event.sources
+				.filter((source) => !source.checked || source.selected !== false)
+				.map((source) => ({
+					id: source.id,
+					platform: source.id,
+					platformName: source.platformName,
+					name: event.label || label,
+					url: source.url,
+					status: source.checked ? ('pending' as const) : ('unsupported' as const),
+					paid: source.paid,
+					detail: source.note
+				}));
 			return;
 		}
 		if (event.type === 'done') {

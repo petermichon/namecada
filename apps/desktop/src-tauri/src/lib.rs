@@ -1,5 +1,5 @@
 use namecada_core::events::{self, DoneEvent, ManifestEvent, ResultEvent};
-use namecada_core::{Engine, Manifest, MemoryCache};
+use namecada_core::{Engine, Manifest, MemoryCache, Presets, DEFAULT_PRESET};
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::HashSet;
@@ -62,11 +62,13 @@ fn set_theme(app: tauri::AppHandle, dark: bool) -> Result<(), String> {
 }
 
 /// AppState is built once at startup: the registry, which ids have a provider,
-/// a shared engine with its cache, and where that cache is persisted.
+/// the default source set, and a base engine whose cache the per-request
+/// selections share.
 struct AppState {
     manifest: Manifest,
     checked: HashSet<String>,
-    engine: Arc<Engine>,
+    defaults: HashSet<String>,
+    base: Engine,
     cache: Arc<MemoryCache>,
     cache_path: PathBuf,
 }
@@ -84,6 +86,7 @@ async fn check(
     label: String,
     scan: Option<String>,
     cursor: Option<usize>,
+    sources: Option<Vec<String>>,
     on_event: Channel<Value>,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
@@ -95,14 +98,24 @@ async fn check(
         return Err("invalid label".to_string());
     }
 
+    // An explicit list wins over the default set; an empty list means the user
+    // deselected everything.
+    let selected: HashSet<String> = match sources {
+        Some(ids) => ids
+            .into_iter()
+            .filter(|id| state.checked.contains(id))
+            .collect(),
+        None => state.defaults.clone(),
+    };
+
     let manifest = state.manifest.clone();
     let checked = state.checked.clone();
-    let engine = Arc::clone(&state.engine);
+    let engine = Arc::new(state.base.select(&selected));
     let cache = Arc::clone(&state.cache);
     let cache_path = state.cache_path.clone();
 
     tauri::async_runtime::spawn_blocking(move || {
-        let sources = events::source_events(&manifest, &checked, &label);
+        let sources = events::source_events(&manifest, &checked, &selected, &label);
         if send(&on_event, &ManifestEvent::new(&label, sources)).is_err() {
             return;
         }
@@ -134,6 +147,12 @@ pub fn run() {
         .iter()
         .map(|provider| provider.id().to_string())
         .collect();
+    let presets = Presets::embedded().expect("embedded presets");
+    presets
+        .validate(&checked)
+        .expect("embedded presets are valid");
+    let defaults = presets.ids(DEFAULT_PRESET, &checked);
+    let base = Engine::new(providers);
 
     tauri::Builder::default()
         // External links open in the system browser. The plugin also injects the
@@ -146,11 +165,12 @@ pub fn run() {
             let cache = Arc::new(MemoryCache::load(&cache_path));
             // Drop verdicts for sources that no longer ship.
             cache.retain_providers(|id| checked.contains(id));
-            let engine = Arc::new(Engine::new(providers).with_cache(Arc::clone(&cache)));
+            let base = base.with_cache(Arc::clone(&cache));
             app.manage(AppState {
                 manifest,
                 checked,
-                engine,
+                defaults,
+                base,
                 cache,
                 cache_path,
             });

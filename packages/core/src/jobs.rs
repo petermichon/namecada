@@ -27,6 +27,7 @@ static NEXT: AtomicUsize = AtomicUsize::new(1);
 pub struct ScanJob {
     id: String,
     label: String,
+    key: String,
     results: Arc<Mutex<Vec<ProviderResult>>>,
     done: Arc<AtomicBool>,
     created: Instant,
@@ -35,7 +36,7 @@ pub struct ScanJob {
 impl ScanJob {
     /// start spawns the scan and returns immediately. The job keeps running if
     /// every client goes away; its results stay collectable until the TTL.
-    pub fn start(engine: Arc<Engine>, label: String) -> Self {
+    pub fn start(engine: Arc<Engine>, label: String, key: String) -> Self {
         let id = format!(
             "{}-{}",
             std::process::id(),
@@ -58,6 +59,7 @@ impl ScanJob {
         Self {
             id,
             label,
+            key,
             results,
             done,
             created: Instant::now(),
@@ -70,6 +72,12 @@ impl ScanJob {
 
     pub fn label(&self) -> &str {
         &self.label
+    }
+
+    /// key identifies the source set, so a request for a different selection
+    /// never resumes this job.
+    pub fn key(&self) -> &str {
+        &self.key
     }
 
     pub fn len(&self) -> usize {
@@ -111,9 +119,9 @@ impl Jobs {
         Self::default()
     }
 
-    /// start registers a fresh job for a label.
-    pub fn start(&self, engine: Arc<Engine>, label: &str) -> Arc<ScanJob> {
-        let job = Arc::new(ScanJob::start(engine, label.to_string()));
+    /// start registers a fresh job for a label and source set.
+    pub fn start(&self, engine: Arc<Engine>, label: &str, key: &str) -> Arc<ScanJob> {
+        let job = Arc::new(ScanJob::start(engine, label.to_string(), key.to_string()));
         self.jobs
             .lock()
             .expect("jobs mutex poisoned")

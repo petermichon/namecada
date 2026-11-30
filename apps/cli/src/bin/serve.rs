@@ -1,12 +1,13 @@
 use std::collections::HashSet;
 use std::error::Error;
+use std::hash::{Hash, Hasher};
 use std::io::{self, Read, Write};
 use std::sync::Arc;
 use std::thread;
 
 use namecada_core::{
     events, live_providers, DoneEvent, Engine, Jobs, Manifest, ManifestEvent, MemoryCache,
-    PendingEvent, ResultEvent, ScanJob,
+    PendingEvent, Presets, ResultEvent, ScanJob, DEFAULT_PRESET,
 };
 use serde::Serialize;
 use serde_json::json;
@@ -37,6 +38,9 @@ fn run() -> Result<(), Box<dyn Error>> {
             .collect(),
     );
     let manifest = Arc::new(manifest);
+    let presets = Presets::embedded()?;
+    presets.validate(&checked)?;
+    let presets = Arc::new(presets);
     let engine = Arc::new(Engine::new(providers).with_cache(Arc::new(MemoryCache::new())));
     let jobs: Arc<Jobs> = Arc::new(Jobs::new());
     let server = Server::http(&addr)
@@ -48,19 +52,45 @@ fn run() -> Result<(), Box<dyn Error>> {
         let manifest = Arc::clone(&manifest);
         let checked = Arc::clone(&checked);
         let jobs = Arc::clone(&jobs);
-        thread::spawn(move || handle(request, &engine, &jobs, &manifest, &checked));
+        let presets = Arc::clone(&presets);
+        thread::spawn(move || handle(request, &engine, &jobs, &manifest, &checked, &presets));
     }
     Ok(())
 }
 
+/// CheckRequest is the POST body: the same fields the GET query string takes,
+/// plus an explicit source list (which is too long for a URL at catalogue size).
+#[derive(serde::Deserialize)]
+struct CheckRequest {
+    name: String,
+    #[serde(default)]
+    sources: Option<Vec<String>>,
+    #[serde(default)]
+    scan: Option<String>,
+    #[serde(default)]
+    cursor: Option<usize>,
+}
+
+/// selection_key fingerprints a source set, so a job is only resumed for the
+/// selection it was started with.
+fn selection_key(selected: &HashSet<String>) -> String {
+    let mut ids: Vec<&str> = selected.iter().map(String::as_str).collect();
+    ids.sort_unstable();
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    ids.hash(&mut hasher);
+    format!("{:x}", hasher.finish())
+}
+
 fn handle(
-    request: Request,
+    mut request: Request,
     engine: &Arc<Engine>,
     jobs: &Jobs,
     manifest: &Manifest,
     checked: &HashSet<String>,
+    presets: &Presets,
 ) {
-    if request.method() != &Method::Get {
+    let method = request.method().clone();
+    if method != Method::Get && method != Method::Post {
         respond_error(request, 405, "method not allowed");
         return;
     }
@@ -70,31 +100,67 @@ fn handle(
         return;
     }
 
-    let label = query_param(request.url(), "name")
+    let body = if method == Method::Post {
+        let mut text = String::new();
+        if request.as_reader().read_to_string(&mut text).is_err() {
+            respond_error(request, 400, "unreadable body");
+            return;
+        }
+        match serde_json::from_str::<CheckRequest>(&text) {
+            Ok(body) => Some(body),
+            Err(_) => {
+                respond_error(request, 400, "invalid JSON body");
+                return;
+            }
+        }
+    } else {
+        None
+    };
+
+    let label = body
+        .as_ref()
+        .map(|body| body.name.clone())
+        .or_else(|| query_param(request.url(), "name"))
         .map(|value| value.trim().to_string())
         .filter(|value| !value.is_empty());
     let Some(label) = label else {
-        respond_error(request, 400, "missing required query parameter \"name\"");
+        respond_error(request, 400, "missing required field \"name\"");
         return;
     };
-    if label.trim().is_empty() {
-        respond_error(request, 400, "invalid query parameter \"name\"");
-        return;
-    }
+
+    // An explicit list wins over the default preset; an empty list means the
+    // user deselected everything, which is a valid scan of nothing.
+    let sources = body.as_ref().and_then(|body| body.sources.clone());
+    let selected: HashSet<String> = match sources {
+        Some(ids) => ids.into_iter().filter(|id| checked.contains(id)).collect(),
+        None => presets.ids(DEFAULT_PRESET, checked),
+    };
+    let key = selection_key(&selected);
 
     // A request either starts a scan or collects the next page of one. The job
     // itself is not tied to this connection: it keeps running after the
     // response closes.
-    let scan = query_param(request.url(), "scan").filter(|value| !value.is_empty());
-    let cursor = query_param(request.url(), "cursor")
-        .and_then(|value| value.parse::<usize>().ok())
+    let scan = body
+        .as_ref()
+        .and_then(|body| body.scan.clone())
+        .or_else(|| query_param(request.url(), "scan"))
+        .filter(|value| !value.is_empty());
+    let cursor = body
+        .as_ref()
+        .and_then(|body| body.cursor)
+        .or_else(|| {
+            query_param(request.url(), "cursor").and_then(|value| value.parse::<usize>().ok())
+        })
         .unwrap_or(0);
     jobs.reap();
     let job = scan
         .and_then(|id| jobs.get(&id))
-        .filter(|job| job.label() == label)
-        .unwrap_or_else(|| jobs.start(Arc::clone(engine), &label));
-    stream_ndjson(request, manifest, checked, &label, &job, cursor);
+        .filter(|job| job.label() == label && job.key() == key)
+        .unwrap_or_else(|| {
+            let engine = Arc::new(engine.select(&selected));
+            jobs.start(engine, &label, &key)
+        });
+    stream_ndjson(request, manifest, checked, &selected, &label, &job, cursor);
 }
 
 /// stream_ndjson writes the response itself instead of going through tiny_http's
@@ -106,6 +172,7 @@ fn stream_ndjson(
     request: Request,
     manifest: &Manifest,
     checked: &HashSet<String>,
+    selected: &HashSet<String>,
     label: &str,
     job: &ScanJob,
     cursor: usize,
@@ -119,7 +186,7 @@ fn stream_ndjson(
     if writer.write_all(head.as_bytes()).is_err() {
         return;
     }
-    if let Err(err) = write_events(&mut writer, manifest, checked, label, job, cursor) {
+    if let Err(err) = write_events(&mut writer, manifest, checked, selected, label, job, cursor) {
         eprintln!("response failed: {err}");
     }
 }
@@ -128,13 +195,17 @@ fn write_events<W: Write>(
     writer: &mut W,
     manifest: &Manifest,
     checked: &HashSet<String>,
+    selected: &HashSet<String>,
     label: &str,
     job: &ScanJob,
     cursor: usize,
 ) -> io::Result<()> {
     write_event(
         writer,
-        &ManifestEvent::new(label, events::source_events(manifest, checked, label)),
+        &ManifestEvent::new(
+            label,
+            events::source_events(manifest, checked, selected, label),
+        ),
     )?;
 
     // Stream what the job already has, then keep the connection open for a
@@ -276,13 +347,13 @@ mod tests {
         let checked: HashSet<String> = ["npm".to_string()].into_iter().collect();
         let provider = build_status_provider(&manifest, "npm", Arc::new(Ok200)).unwrap();
         let engine = Arc::new(Engine::new(vec![Arc::new(provider)]));
-        let job = ScanJob::start(engine, "acema".to_string());
+        let job = ScanJob::start(engine, "acema".to_string(), "all".to_string());
         while !job.is_done() {
             thread::sleep(std::time::Duration::from_millis(5));
         }
 
         let mut body = Vec::new();
-        write_events(&mut body, &manifest, &checked, "acema", &job, 0).unwrap();
+        write_events(&mut body, &manifest, &checked, &checked, "acema", &job, 0).unwrap();
         let body = String::from_utf8(body).unwrap();
 
         assert!(body.contains("\"type\":\"manifest\""));

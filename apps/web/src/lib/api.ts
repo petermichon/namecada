@@ -17,6 +17,9 @@ export interface ManifestSource {
 	url: string;
 	paid: boolean;
 	checked: boolean;
+	// selected marks a source the current preset covers; defaults to true so a
+	// backend that predates presets still shows every row.
+	selected?: boolean;
 	// note explains why a deferred source is not checked.
 	note?: string;
 }
@@ -49,6 +52,8 @@ export type CheckEvent = ManifestEvent | ResultEvent | DoneEvent | PendingEvent;
 export interface StreamOptions {
 	scan?: string;
 	cursor?: number;
+	// sources selects the source ids to scan; omitted means the default set.
+	sources?: string[];
 }
 
 // CheckClient is the transport seam: the app shell (HTTP today, native IPC
@@ -80,7 +85,8 @@ function parseSource(raw: unknown): ManifestSource | null {
 		platformName: text(row.platformName) || id,
 		url: row.url,
 		paid: row.paid === true,
-		checked: row.checked === true
+		checked: row.checked === true,
+		selected: row.selected !== false
 	};
 }
 
@@ -191,12 +197,16 @@ export async function streamFromApi(
 	signal?: AbortSignal,
 	options?: StreamOptions
 ): Promise<void> {
-	const params = new URLSearchParams({ name: label });
-	if (options?.scan) params.set('scan', options.scan);
-	if (options?.cursor !== undefined) params.set('cursor', String(options.cursor));
-	const res = await fetch(`${CHECK_ENDPOINT}?${params}`, {
+	const res = await fetch(CHECK_ENDPOINT, {
+		method: 'POST',
 		signal,
-		headers: { Accept: 'application/x-ndjson' },
+		headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+		body: JSON.stringify({
+			name: label,
+			sources: options?.sources,
+			scan: options?.scan,
+			cursor: options?.cursor
+		}),
 		referrerPolicy: 'no-referrer',
 		credentials: 'omit'
 	});
@@ -226,6 +236,7 @@ const tauriCheckClient: CheckClient = {
 			label,
 			scan: options?.scan ?? null,
 			cursor: options?.cursor ?? 0,
+			sources: options?.sources ?? null,
 			onEvent: channel
 		});
 	}

@@ -8,11 +8,12 @@ Each source runs independently and streams its verdict into the report as soon
 as it resolves, so one slow or failing source never blocks the others. Nothing
 waits for the whole set.
 
-The app is a static client of one server process: `GET /v1/check?name=<label>`
-streams NDJSON events — a `manifest`, one `result` per source, then `done` or
-`pending`. The manifest lists every source (checked, keyed or deferred) with its
-URL, so the page renders the full report before checks finish and fills rows in
-place.
+The app is a static client of one server process: `POST /v1/check` with
+`{name, sources}` streams NDJSON events — a `manifest`, one `result` per source,
+then `done` or `pending`. A plain `GET /v1/check?name=<label>` still works and
+scans the default source set. The manifest lists every source (checked, keyed or
+deferred) with its URL, so the page renders the full report before checks finish
+and fills rows in place.
 
 A scan is a **resumable job**, not a request. The job runs the whole source list
 in the background and keeps every verdict it resolves; a request streams what
@@ -74,8 +75,9 @@ The root Cargo workspace holds both:
 Two development binaries drive it:
 
 - `npm run rust:serve` runs the `serve` binary, exposing
-  `GET /v1/check?name=<label>`: a manifest, one result per source as it
-  resolves, then a done event.
+  `POST /v1/check` (`{name, sources}`): a manifest, one result per source as it
+  resolves, then a done event. `GET /v1/check?name=<label>` scans the default
+  set.
 - `npm run capture` runs the `capture` binary, recording fixtures from live
   providers (`--source id` limits it to one source).
 
@@ -114,6 +116,21 @@ touching the network.
 This matters most for sources like GitHub and npm, which rate-limit
 unauthenticated requests (GitHub: 60/hour per IP).
 
+## Source selection
+
+A scan covers an explicit list of source ids, chosen in the app's source
+picker. `fixtures/presets.json` holds the default set (`essentials`); a request
+that omits the list falls back to it. The list is too long for a query string
+at catalogue size, so the client sends it in the body of `POST /v1/check`
+(`{"name": "...", "sources": ["npm", ...]}`); `GET` still works for a quick
+manual check.
+
+The manifest event carries a `selected` flag per source, so the client hides
+rows outside the list while keeping the deferred ones (no provider) visible.
+Presets are validated against the provider table at startup and in
+`tests/backlog.rs`, so a renamed source cannot leave a selected row that never
+answers.
+
 ## Layout
 
 - `packages/core/` — the engine: `Provider`/`Transport` contracts, adapters,
@@ -129,8 +146,8 @@ unauthenticated requests (GitHub: 60/hour per IP).
     alphabetical list with a cost filter and marks paid rows.
   - `src/lib/api.ts` — the event contract and the `CheckClient` transport seam.
     `streamFromApi` (the `httpCheckClient`) consumes the `serve` API
-    (`GET /v1/check?name=<label>`, NDJSON events); a native shell can inject its
-    own client without touching the UI or lookup state.
+    (`POST /v1/check` with `{name, sources}`, NDJSON events); a native shell can
+    inject its own client without touching the UI or lookup state.
   - `src/lib/recent.ts` — the recent labels, kept in `localStorage`
     (case-insensitively deduped, newest first) and separate from the engine's
     verdict cache so a label outlives the one-hour ttl. The report header shows

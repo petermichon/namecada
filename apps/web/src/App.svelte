@@ -12,6 +12,7 @@
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import RecentMenu from '$lib/components/RecentMenu.svelte';
 	import ResultRow from '$lib/components/ResultRow.svelte';
+	import SourcePicker from '$lib/components/SourcePicker.svelte';
 	import StatusFilter from '$lib/components/StatusFilter.svelte';
 	import { useLookup } from '$lib/useLookup.svelte';
 
@@ -145,7 +146,23 @@
 	{:else}
 		<SiteHeader sticky onhome={onHomeClick}>
 			{#snippet search()}
-				<LookupForm bind:value={lookup.input} loading={lookup.searching} onsubmit={lookup.check} />
+				<div class="flex items-center gap-2">
+					<div class="min-w-0 flex-1">
+						<LookupForm
+							bind:value={lookup.input}
+							loading={lookup.searching}
+							onsubmit={lookup.check}
+						/>
+					</div>
+					<SourcePicker
+						sources={lookup.sources}
+						selected={lookup.sourcesSelected}
+						ontoggle={(id) => lookup.toggleSource(id)}
+						onall={() => lookup.selectAllSources()}
+						onnone={() => lookup.clearSources()}
+						ondefaults={() => lookup.useDefaultSources()}
+					/>
+				</div>
 			{/snippet}
 			{#snippet actions()}
 				{@render recentMenu()}
@@ -178,7 +195,7 @@
 			{#if lookup.rows.length}
 				<section class="mt-4 flex flex-col gap-4 sm:mt-2 sm:gap-5">
 					<div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-						<div class="min-w-0">
+						<div class="w-full min-w-0 space-y-1.5 sm:w-auto">
 							<h1 class="text-3xl font-semibold tracking-[-0.03em] break-all sm:text-4xl">
 								{lookup.lastLabel}
 							</h1>
@@ -204,7 +221,14 @@
 
 			{#if !lookup.failure && (lookup.rows.length || !lookup.searching)}
 				<div class="mt-8" aria-busy={lookup.searching}>
-					{#if empty}
+					{#if !lookup.searching && lookup.sourcesSelected === 0}
+						<div class="rounded-lg border border-dashed border-border px-4 py-14 text-center">
+							<p class="text-sm font-medium">No sources selected.</p>
+							<p class="mt-1 text-sm text-muted-foreground">
+								Use <span class="font-medium">Sources</span> to choose what to check.
+							</p>
+						</div>
+					{:else if empty}
 						<div class="rounded-lg border border-dashed border-border px-4 py-14 text-center">
 							<p class="text-sm font-medium">{empty.title}</p>
 							<p class="mt-1 text-sm text-muted-foreground">{empty.body}</p>

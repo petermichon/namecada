@@ -7,7 +7,7 @@ commands and conventions.
 ## Layout
 
 - `apps/web/` — Svelte 5 + Vite + Tailwind + shadcn-svelte app. A thin client of the
-  server (streams `GET /v1/check?name=<label>` NDJSON events:
+  server (streams `POST /v1/check` NDJSON events:
   `manifest` → `result`* → `done`). The UI depends on the `CheckClient` seam in
   `src/lib/api.ts`; `httpCheckClient` is the development adapter.
 - `packages/core/` — the engine: the `Provider`/`Transport` contracts, the

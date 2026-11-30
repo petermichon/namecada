@@ -11,6 +11,7 @@ pub mod http;
 pub mod jobs;
 pub mod label;
 pub mod manifest;
+pub mod preset;
 pub mod provider;
 pub mod registry;
 
@@ -24,5 +25,6 @@ pub use http::HttpTransport;
 pub use jobs::{Jobs, ScanJob, JOB_TTL};
 pub use label::valid_label;
 pub use manifest::Manifest;
+pub use preset::{Preset, Presets, ALL as ALL_PRESET, DEFAULT as DEFAULT_PRESET};
 pub use provider::{Error, Outcome, Provider, Status, Transport};
 pub use registry::{live as live_providers, stats as registry_stats, RegistryStats};

@@ -1,0 +1,46 @@
+{
+  "presets": [
+    {
+      "id": "essentials",
+      "name": "Essentials",
+      "sources": [
+        "domain.com",
+        "domain.net",
+        "domain.org",
+        "domain.io",
+        "domain.dev",
+        "domain.ai",
+        "domain.app",
+        "github",
+        "gitlab",
+        "codeberg",
+        "npm",
+        "pypi",
+        "crates",
+        "nuget",
+        "rubygems",
+        "hex",
+        "pub",
+        "jsr",
+        "homebrew",
+        "x",
+        "instagram",
+        "tiktok",
+        "youtube",
+        "threads",
+        "bluesky",
+        "mastodon",
+        "telegram",
+        "linkedin-company",
+        "dribbble",
+        "behance",
+        "substack",
+        "tumblr",
+        "wordpress-com",
+        "ko-fi",
+        "steam",
+        "twitch"
+      ]
+    }
+  ]
+}

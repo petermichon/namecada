@@ -266,6 +266,25 @@ impl Engine {
         self
     }
 
+    /// select returns the same engine restricted to the given provider ids,
+    /// keeping the cache, deadline and concurrency. The cache is shared, so
+    /// switching presets reuses the verdicts already collected.
+    pub fn select(&self, ids: &std::collections::HashSet<String>) -> Engine {
+        let providers: Vec<Arc<dyn Provider>> = self
+            .providers
+            .iter()
+            .filter(|provider| ids.contains(provider.id()))
+            .cloned()
+            .collect();
+        let concurrency = self.concurrency.min(providers.len()).max(1);
+        Engine {
+            providers,
+            concurrency,
+            deadline: self.deadline,
+            cache: self.cache.clone(),
+        }
+    }
+
     /// scan returns a receiver that emits each result as it resolves and closes
     /// at the engine's deadline, with unresolved sources reported pending.
     pub fn scan(&self, label: &str) -> mpsc::Receiver<ProviderResult> {

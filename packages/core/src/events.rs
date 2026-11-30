@@ -9,7 +9,7 @@ use std::collections::HashSet;
 use serde::Serialize;
 
 use crate::engine::ProviderResult;
-use crate::manifest::Manifest;
+use crate::manifest::{Manifest, Source};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -28,6 +28,9 @@ pub struct SourceEvent<'a> {
     pub url: String,
     pub paid: bool,
     pub checked: bool,
+    /// selected marks a source the current preset covers; the others are
+    /// checked-capable but outside this scan.
+    pub selected: bool,
     /// note is the reason a deferred source is not checked, if one is recorded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<&'a str>,
@@ -80,22 +83,15 @@ impl<'a> ManifestEvent<'a> {
 }
 
 impl<'a> SourceEvent<'a> {
-    pub fn new(
-        id: &'a str,
-        platform_name: &'a str,
-        url_template: &str,
-        paid: bool,
-        checked: bool,
-        note: Option<&'a str>,
-        label: &str,
-    ) -> Self {
+    fn new(source: &'a Source, checked: bool, selected: bool, label: &str) -> Self {
         Self {
-            id,
-            platform_name,
-            url: url_template.replace("%s", label),
-            paid,
+            id: &source.id,
+            platform_name: &source.platform_name,
+            url: source.url_template.replace("%s", label),
+            paid: source.paid,
             checked,
-            note,
+            selected,
+            note: source.note.as_deref(),
         }
     }
 }
@@ -116,10 +112,12 @@ impl Default for DoneEvent {
 }
 
 /// source_events lists the whole registry, marking the ids that have a
-/// provider. `checked` is derived, never stored, so it cannot drift.
+/// provider and the ones the current preset selects. `checked` is derived and
+/// `selected` comes from the preset, so neither is stored on the row.
 pub fn source_events<'a>(
     manifest: &'a Manifest,
     checked: &HashSet<String>,
+    selected: &HashSet<String>,
     label: &'a str,
 ) -> Vec<SourceEvent<'a>> {
     manifest
@@ -127,12 +125,9 @@ pub fn source_events<'a>(
         .iter()
         .map(|source| {
             SourceEvent::new(
-                &source.id,
-                &source.platform_name,
-                &source.url_template,
-                source.paid,
+                source,
                 checked.contains(&source.id),
-                source.note.as_deref(),
+                selected.contains(&source.id),
                 label,
             )
         })

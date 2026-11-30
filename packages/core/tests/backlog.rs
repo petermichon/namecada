@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use namecada_core::{live_providers, Manifest};
+use namecada_core::{live_providers, Manifest, Presets};
 
 fn repo_path(relative: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -65,6 +65,15 @@ fn every_provider_has_a_row() {
             id
         );
     }
+}
+
+/// A preset names source ids by hand, so a renamed or dropped provider would
+/// otherwise leave a selected row that never answers.
+#[test]
+fn presets_only_name_checkable_rows() {
+    let (_, checked) = inventory();
+    let presets = Presets::embedded().expect("presets");
+    presets.validate(&checked).expect("presets are valid");
 }
 
 /// The backlog is hand-written and was updated in place long enough that nine

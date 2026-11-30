@@ -4,7 +4,7 @@ import type { CheckEvent } from './api';
 
 function stubApi(body: string) {
 	return vi.fn((input: unknown) => {
-		if (String(input).includes(`${CHECK_ENDPOINT}?name=`)) {
+		if (String(input).includes(CHECK_ENDPOINT)) {
 			return Promise.resolve(new Response(body, { status: 200 }));
 		}
 		return Promise.resolve(new Response(null, { status: 404 }));
@@ -72,7 +72,7 @@ describe('parseEvent', () => {
 		);
 		expect(event).toMatchObject({ type: 'manifest', label: '' });
 		expect(event?.type === 'manifest' && event.sources).toEqual([
-			{ id: 'npm', platformName: 'npm', url: 'u', paid: false, checked: false }
+			{ id: 'npm', platformName: 'npm', url: 'u', paid: false, checked: false, selected: true }
 		]);
 	});
 
@@ -144,13 +144,17 @@ describe('streamFromApi', () => {
 		expect(seen[1].type === 'result' && seen[1].platformName).toBe('Lemmy');
 	});
 
-	it('requests the versioned endpoint', async () => {
+	it('posts to the versioned endpoint', async () => {
 		const fetchMock = stubApi(manifest + '\n');
 		vi.stubGlobal('fetch', fetchMock);
 		await streamFromApi('acema', () => {});
 		expect(fetchMock).toHaveBeenCalledWith(
-			`${CHECK_ENDPOINT}?name=acema`,
-			expect.objectContaining({ credentials: 'omit' })
+			CHECK_ENDPOINT,
+			expect.objectContaining({
+				method: 'POST',
+				credentials: 'omit',
+				body: JSON.stringify({ name: 'acema' })
+			})
 		);
 	});
 
