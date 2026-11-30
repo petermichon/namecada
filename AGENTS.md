@@ -82,9 +82,12 @@ a dependency that a grouped PR already carries.
 - **Commits** — Conventional Commits: `type(scope): summary`. Scopes are `web`,
   `rust`, or `root`. Hooks are not pushed; only commit when asked.
 - **Formatting** — Rust uses `cargo fmt`, run via `npm run format` or
-  `npm run rust:fmt`. The web workspace uses **prettier** (configured with
-  `useTabs: true`, single quotes, no trailing comma, printWidth 100 in
-  `apps/web/prettier.config.js`; the Tailwind plugin sorts classes). Husky's
+  `npm run rust:fmt`. The repo uses **prettier** (`useTabs: true`, single quotes,
+  no trailing comma, printWidth 100, set once in the root `prettier.config.js`).
+  `apps/web/prettier.config.js` imports that base and adds the Svelte and
+  Tailwind plugins (the latter sorts classes). The Markdown in `README.md`,
+  `AGENTS.md` and `docs/` is hand-wrapped at 80 columns and listed in
+  `.prettierignore`; never run prettier's markdown pass over it. Husky's
   `pre-commit` hook runs lint-staged, which prettifies + eslint-fixes staged web
   files and cargo-fmts Rust files.
 - **Provider HTTP** — adapters live under `packages/core/src/adapters/`, one module

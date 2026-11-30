@@ -1,0 +1,6 @@
+# Prose is hand-wrapped at 80 columns and its tables are hand-aligned. Prettier's
+# markdown pass reflows paragraphs to printWidth and pads every table cell, which
+# makes the raw files harder to read and edit, so it is kept off them.
+/README.md
+/AGENTS.md
+/docs/
