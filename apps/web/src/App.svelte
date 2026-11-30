@@ -95,9 +95,9 @@
 {/snippet}
 
 {#snippet feedback()}
-	<span class="sr-only" role="status" aria-live="polite"
-		>{lookup.failure ? '' : lookup.announcement}</span
-	>
+	<span class="sr-only" role="status" aria-live="polite">
+		{lookup.failure ? '' : lookup.announcement}
+	</span>
 {/snippet}
 
 <ModeWatcher />
@@ -106,8 +106,9 @@
 	<a
 		href="#main"
 		class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-30 focus:rounded-md focus:border focus:border-border focus:bg-card focus:px-3 focus:py-1.5 focus:text-sm"
-		>Skip to main content</a
 	>
+		Skip to main content
+	</a>
 
 	{#if home}
 		<SiteHeader onhome={onHomeClick}>
@@ -166,8 +167,10 @@
 						<button
 							type="button"
 							class="ml-1 font-medium underline underline-offset-4 hover:no-underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-destructive"
-							onclick={() => lookup.retry()}>Try again</button
+							onclick={() => lookup.retry()}
 						>
+							Try again
+						</button>
 					</p>
 				</div>
 			{/if}
