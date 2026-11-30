@@ -102,7 +102,7 @@
 
 <ModeWatcher />
 
-<div class="flex min-h-svh flex-col bg-background pb-[env(safe-area-inset-bottom)] text-foreground">
+<div class="flex min-h-svh flex-col bg-background text-foreground">
 	<a
 		href="#main"
 		class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-30 focus:rounded-md focus:border focus:border-border focus:bg-card focus:px-3 focus:py-1.5 focus:text-sm"
@@ -223,6 +223,10 @@
 					{/if}
 				</div>
 			{/if}
+			<!-- Clear the navigation bar at the end of the scroll; it is kept out of
+			     the shell so the centred landing page cannot reflow when the
+			     keyboard hides the bar and this inset drops to zero. -->
+			<div aria-hidden="true" class="h-[env(safe-area-inset-bottom)]"></div>
 		</main>
 	{/if}
 </div>
