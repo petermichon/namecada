@@ -82,16 +82,7 @@
 		scrollbar-gutter: stable;
 		overscroll-behavior-y: none;
 	}
-	/* Touch devices: the native overlay scrollbar is a desktop affordance, and
-	   here it draws a hairline over the status bar and the header. */
-	@media (pointer: coarse) {
-		html {
-			scrollbar-width: none;
-		}
-		html::-webkit-scrollbar {
-			display: none;
-		}
-	}
+
 	body {
 		@apply bg-background text-foreground antialiased;
 		overscroll-behavior-y: none;

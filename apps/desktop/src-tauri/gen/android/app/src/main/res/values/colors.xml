@@ -7,4 +7,10 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- The web app's background, so the status bar strip above the inset
+         web view matches the page instead of the Material default. The
+         _light/_dark pair is read by ThemePlugin when the app theme changes. -->
+    <color name="app_background">#FBFAF8</color>
+    <color name="app_background_light">#FBFAF8</color>
+    <color name="app_background_dark">#100E0B</color>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The web app's background, so the status bar strip above the inset
+         web view matches the page instead of the Material default. -->
+    <color name="app_background">#100E0B</color>
+</resources>
