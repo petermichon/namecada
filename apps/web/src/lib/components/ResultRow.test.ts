@@ -65,4 +65,11 @@ describe('ResultRow', () => {
 		expect(html).toContain('checking');
 		expect(html).not.toContain('animate-pulse');
 	});
+
+	it('links a row while it is still checking', () => {
+		const html = statusSlot(row('pending'));
+
+		expect(html).toContain('href="https://example.com/acema"');
+		expect(html).toContain('target="_blank"');
+	});
 });
