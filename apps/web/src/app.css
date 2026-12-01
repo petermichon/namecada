@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-	--radius: 0.5rem;
+	--radius: 0.75rem;
 	--header-h: 3.5rem;
 	--background: oklch(0.985 0.003 85);
 	--foreground: oklch(0.21 0.012 75);

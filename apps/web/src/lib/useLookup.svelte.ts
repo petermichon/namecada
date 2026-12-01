@@ -8,7 +8,7 @@ import {
 	type StreamOptions
 } from './api';
 import { loadRecent, rememberLabel, clearRecent as clearStoredRecent } from './recent';
-import { loadSelection, saveSelection, type SourceChoice } from './selection';
+import { hostOf, loadSelection, saveSelection, type SourceChoice } from './selection';
 import { toLabel, type CostFilter } from './rows';
 import {
 	announce,
@@ -274,7 +274,8 @@ export class Lookup {
 			// concern, not a selection one.
 			this.sources = event.sources.map((source) => ({
 				id: source.id,
-				platformName: source.platformName
+				platformName: source.platformName,
+				host: hostOf(source.url)
 			}));
 			const known = new SvelteSet(this.sources.map((source) => source.id));
 			if (this.selection === null) {

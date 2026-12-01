@@ -3,11 +3,10 @@
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import type { SourceChoice } from '$lib/selection';
+	import { filterSources } from '$lib/source-search';
 
-	export type PickerSource = {
-		id: string;
-		platformName: string;
-	};
+	export type PickerSource = SourceChoice;
 
 	let {
 		sources,
@@ -31,7 +30,9 @@
 
 	let open = $state(false);
 	let query = $state('');
+	let onlySelected = $state(false);
 	let allBox = $state<HTMLInputElement | null>(null);
+	let field = $state<HTMLElement | null>(null);
 	// The list can hold every source, so only the rows near the viewport are
 	// rendered: a bulk toggle then touches a screenful of inputs, not 500.
 	const ROW = 32;
@@ -40,14 +41,11 @@
 	let scrollTop = $state(0);
 	let viewport = $state(0);
 
-	const filtered = $derived.by(() => {
-		const need = query.trim().toLowerCase();
-		if (!need) return sources;
-		return sources.filter(
-			(source) =>
-				source.platformName.toLowerCase().includes(need) || source.id.toLowerCase().includes(need)
-		);
-	});
+	const filtered = $derived(filterSources(sources, { query, onlySelected, selectedIds }));
+
+	// searching is true once the query narrows the list, which changes what the
+	// header line reports and whether the clear button is offered.
+	const searching = $derived(query.trim() !== '');
 
 	const start = $derived(
 		Math.max(0, Math.min(filtered.length, Math.floor(scrollTop / ROW) - OVERSCAN))
@@ -63,6 +61,7 @@
 	function close() {
 		open = false;
 		query = '';
+		onlySelected = false;
 		onclose();
 	}
 
@@ -72,6 +71,36 @@
 		scrollTop = 0;
 		if (scroller) scroller.scrollTop = 0;
 	}
+
+	// Tapping clear must not drop the phone keyboard, so the field takes focus
+	// back once the query is empty.
+	function clearQuery() {
+		query = '';
+		resetScroll();
+		field?.focus();
+	}
+
+	// The selected-only view is a projection of the same list, so the window
+	// restarts rather than pointing past a shorter set.
+	function toggleSelected() {
+		onlySelected = !onlySelected;
+		resetScroll();
+	}
+
+	// The dialog overlays the page but does not remove it from the scroll chain.
+	// `html` is the root scroller (app.css gives it `overflow-y: scroll`), so the
+	// lock has to land there: body overflow only propagates to the viewport when
+	// the root's overflow is `visible`, which here it is not. The stable
+	// scrollbar gutter keeps the page from shifting when it goes.
+	$effect(() => {
+		if (!open) return;
+		const root = document.documentElement;
+		const previous = root.style.overflow;
+		root.style.overflow = 'hidden';
+		return () => {
+			root.style.overflow = previous;
+		};
+	});
 
 	// The header box summarises the visible rows: checked when all of them are
 	// selected, a dash when only some are.
@@ -83,7 +112,11 @@
 
 <svelte:window
 	onkeydown={(event) => {
-		if (open && event.key === 'Escape') close();
+		if (!open || event.key !== 'Escape') return;
+		// Escape empties the query before it closes the panel, so a desktop user
+		// does not lose a filter they were still working with.
+		if (searching) clearQuery();
+		else close();
 	}}
 />
 
@@ -110,15 +143,15 @@
 	>
 		<button
 			type="button"
-			class="absolute inset-0 bg-background/70"
+			class="absolute inset-0 touch-none bg-background/70"
 			aria-label="Close"
 			onclick={close}
 		></button>
 
 		<div
-			class="relative z-10 mt-4 flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col rounded-xl border border-border bg-card shadow-lg sm:mt-6"
+			class="relative z-10 flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col rounded-xl border border-border bg-card shadow-lg sm:max-h-[calc(100dvh-3rem)]"
 		>
-			<header class="flex items-center justify-between border-b border-border px-4 py-3">
+			<header class="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
 				<h2 class="text-sm font-semibold">Sources</h2>
 				<button
 					type="button"
@@ -131,7 +164,31 @@
 			</header>
 
 			<div class="flex min-h-0 flex-1 flex-col px-4 py-3">
-				<Input bind:value={query} placeholder="Search sources…" autofocus oninput={resetScroll} />
+				<div class="relative">
+					<Input
+						bind:value={query}
+						bind:ref={field}
+						type="search"
+						class="h-10 appearance-none rounded-lg pr-11 [&::-webkit-search-cancel-button]:appearance-none"
+						placeholder="Filter sources"
+						aria-label="Filter sources"
+						spellcheck="false"
+						autocomplete="off"
+						autocapitalize="off"
+						autofocus
+						oninput={resetScroll}
+					/>
+					{#if searching}
+						<button
+							type="button"
+							onclick={clearQuery}
+							aria-label="Clear filter"
+							class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-4xl text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+						>
+							<XIcon class="size-4" aria-hidden="true" />
+						</button>
+					{/if}
+				</div>
 
 				<div class="-mx-2 mt-3 flex items-center gap-3 border-b border-border px-2 pt-3 pb-2.5">
 					<label
@@ -150,17 +207,35 @@
 								}
 							}}
 						/>
-						<span class="truncate">Select all</span>
+						<span class="truncate">
+							{#if searching}
+								Select all {filtered.length}
+								{filtered.length === 1 ? 'match' : 'matches'}
+							{:else}
+								Select all {sources.length}
+							{/if}
+						</span>
 					</label>
-					<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
-						{selected} of {sources.length}
+					<span class="sr-only" aria-live="polite">
+						{searching ? `${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'}` : ''}
 					</span>
 					<button
 						type="button"
-						onclick={onreset}
-						class="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+						aria-pressed={onlySelected}
+						onclick={toggleSelected}
+						title="Show only the selected sources"
+						class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-transparent px-2 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-border aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs"
 					>
-						Reset
+						<span>Selected</span>
+						<span class="min-w-[2ch] text-right font-semibold tabular-nums">{selected}</span>
+					</button>
+					<button
+						type="button"
+						onclick={onreset}
+						title="Restore the default source selection"
+						class="-mr-2 inline-flex min-h-9 shrink-0 items-center rounded-md px-2 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+					>
+						Defaults
 					</button>
 				</div>
 
@@ -168,14 +243,14 @@
 					bind:this={scroller}
 					bind:clientHeight={viewport}
 					onscroll={(event) => (scrollTop = event.currentTarget.scrollTop)}
-					class="-mx-2 min-h-0 flex-1 overflow-y-auto pt-1"
+					class="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1"
 				>
 					<div style:height="{padTop}px"></div>
 					<ul>
 						{#each windowRows as source (source.id)}
 							<li>
 								<label
-									class="flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm hover:bg-muted"
+									class="flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm transition-colors hover:bg-muted active:bg-muted"
 								>
 									<input
 										type="checkbox"
@@ -188,7 +263,13 @@
 							</li>
 						{:else}
 							<li class="px-2 py-6 text-center text-sm text-muted-foreground">
-								No sources match “{query}”.
+								{#if searching}
+									<p>No sources match “{query}”.</p>
+									<p class="mt-1">Try a name, an id, or a site.</p>
+								{:else if onlySelected}
+									<p>Nothing is selected yet.</p>
+									<p class="mt-1">Untick “Selected” to see all {sources.length}.</p>
+								{/if}
 							</li>
 						{/each}
 					</ul>

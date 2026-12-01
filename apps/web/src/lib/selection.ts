@@ -4,7 +4,23 @@
 const KEY = 'namecada.sources';
 
 /** SourceChoice is one row of the source picker. */
-export type SourceChoice = { id: string; platformName: string };
+export type SourceChoice = {
+	id: string;
+	platformName: string;
+	// host is the public page's hostname, so the search finds "npmjs" or
+	// "crates.io" rather than only the id someone has to guess.
+	host?: string;
+};
+
+/** hostOf returns the hostname of a public page, or undefined without a URL. */
+export function hostOf(url: string): string | undefined {
+	try {
+		const host = new URL(url).host.toLowerCase();
+		return host.startsWith('www.') ? host.slice(4) : host;
+	} catch {
+		return undefined;
+	}
+}
 
 /** loadSelection returns the stored ids, or null for "use the default set". */
 export function loadSelection(): string[] | null {
