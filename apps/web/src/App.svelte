@@ -1,11 +1,11 @@
 <script lang="ts">
-	import InfoIcon from '@lucide/svelte/icons/info';
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import SunIcon from '@lucide/svelte/icons/sun';
 	import TriangleAlertIcon from '@lucide/svelte/icons/triangle-alert';
 	import { invoke } from '@tauri-apps/api/core';
 	import { ModeWatcher, mode, toggleMode } from 'mode-watcher';
 	import { onMount } from 'svelte';
+	import AboutMenu from '$lib/components/AboutMenu.svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import LookupForm from '$lib/components/LookupForm.svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
@@ -81,6 +81,10 @@
 	/>
 {/snippet}
 
+{#snippet aboutMenu()}
+	<AboutMenu />
+{/snippet}
+
 {#snippet themeButton()}
 	<Button
 		variant="ghost"
@@ -113,6 +117,7 @@
 	{#if home}
 		<SiteHeader onhome={onHomeClick}>
 			{#snippet actions()}
+				{@render aboutMenu()}
 				{@render themeButton()}
 			{/snippet}
 		</SiteHeader>
@@ -168,6 +173,7 @@
 			{/snippet}
 			{#snippet actions()}
 				{@render recentMenu()}
+				{@render aboutMenu()}
 				{@render themeButton()}
 			{/snippet}
 		</SiteHeader>
@@ -251,12 +257,6 @@
 								<ResultRow {row} />
 							{/each}
 						</ul>
-						<p
-							class="mt-6 flex items-start gap-1.5 px-2 text-sm leading-5 text-pretty text-muted-foreground"
-						>
-							<InfoIcon class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-							<span>Availability doesn’t guarantee you can register the name.</span>
-						</p>
 					{/if}
 				</div>
 			{/if}
