@@ -39,8 +39,12 @@ pub struct Entry {
     pub at: Instant,
 }
 
-/// CACHE_VERSION is the on-disk shape version; a mismatch starts fresh.
-const CACHE_VERSION: u32 = 1;
+/// CACHE_VERSION is the on-disk shape version; a mismatch starts fresh. Bump it
+/// whenever a provider's verdict semantics change: a cached verdict otherwise
+/// outlives the fix for the whole ttl, and on the packaged apps it survives a
+/// restart too. Version 2 dropped the verdicts recorded before the Telegram
+/// card rule replaced the page-title rule.
+const CACHE_VERSION: u32 = 2;
 
 /// CacheFile is the persisted form: one record per verdict, keyed by
 /// `provider:label`.
@@ -555,6 +559,31 @@ mod tests {
         cache.set("npm", "acema", Status::Taken, "", "");
         assert!(cache.get("npm", "acema").is_none());
         assert!(cache.is_empty());
+    }
+
+    /// A provider fix is worthless if the verdict it replaces is still on disk:
+    /// the packaged apps reload their cache across restarts, so a stale file
+    /// version has to start empty.
+    #[test]
+    fn a_file_from_another_version_starts_fresh() {
+        let path = std::env::temp_dir().join(format!("namecada-cache-{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+
+        let cache = MemoryCache::new();
+        cache.set("telegram", "example", Status::Available, "", "");
+        cache.save(&path).expect("save");
+        assert!(MemoryCache::load(&path)
+            .get("telegram", "example")
+            .is_some());
+
+        let text = std::fs::read_to_string(&path).expect("read");
+        let stale = text.replace(&format!("\"version\":{CACHE_VERSION}"), "\"version\":0");
+        assert_ne!(text, stale, "the file carries the current version");
+        std::fs::write(&path, stale).expect("write");
+
+        assert!(MemoryCache::load(&path).is_empty());
+
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]

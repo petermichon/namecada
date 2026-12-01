@@ -74,7 +74,7 @@ verdict.
 | Threads | `threads.net/@{name}` | `(@name)` in title taken / `Threads • Log in` free |
 | Twitch | `twitch.tv/{name}` | `{name} - Twitch` taken / `Twitch` free |
 | Duolingo | `duolingo.com/profile/{name}` | og:title `on Duolingo` taken / `Learn a language` free |
-| Telegram | `t.me/{name}` | `Telegram: View @` taken / `Contact @` free |
+| Telegram | `t.me/{name}` | profile card or channel preview taken / contact stub free; refused handle (letter-first, 4–32, single interior underscores) redirected → invalid |
 | HackerNoon | `hackernoon.com/u/{name}` (profile)                           | 200 taken / 404 free      |
 | Paragraph | `paragraph.com/@{name}` (profile)                              | 200 taken / 404 free      |
 | Steam     | `steamcommunity.com/id/{name}?xml=1`                           | `<steamID64>` taken / `<error>` free |

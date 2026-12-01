@@ -82,7 +82,22 @@ nothing, and a source that answers the same for every name is out either way.
 - [x] TikTok — ✅ — `www.tiktok.com/oembed?url=https://www.tiktok.com/@{name}` (keyless oEmbed: 200 JSON with `author_url` taken / 400 free; the profile page itself is an always-200 shell)
 - [x] Threads — ✅ — `threads.net/@{name}` (keyless: the server-rendered `<title>` names the profile, after a display name or alone — `Sofyan (@sofyan) • Threads` and `@acema • Threads` taken / `Threads • Log in` free)
 - [x] Duolingo — ✅ — `duolingo.com/profile/{name}` (keyless `og:title`: `Google on Duolingo` taken / `Learn a language for free` free; the page `<title>` is just `Duolingo`)
-- [x] Telegram — ✅ — `t.me/{name}` (keyless `<title>`: `Telegram: View @name` taken / `Telegram: Contact @name` free)
+- [x] Telegram — ✅ — `t.me/{name}` (keyless HTML: a `tgme_page_title` profile
+  card or a `tgme_page_context_link` channel preview is taken; the bare
+  `tgme_page_description` contact stub is free — the `<title>` reads `Contact @`
+  for a private account and a free handle alike, so it cannot decide)
+  - Accepted shape, determined empirically (t.me redirects a refused handle to
+    `telegram.org` instead of answering 404, which reads as invalid): starts
+    with a letter, 4–32 characters, single interior underscores. 12/12
+    three-character names and 10/10 five-character digit-first names redirect;
+    5/5 four-character and 10/10 five-character letter-first names resolve;
+    `name_`, `_name`, `a__c` redirect while `z_9a` resolves. Length only is
+    expressed in `fixtures/sources.json` (min 4, max 32); letter-first and
+    underscore placement are left to the redirect.
+  - Four characters resolves but may not be claimable: short usernames are sold
+    as collectibles on Fragment, so a free four-character name answers "can
+    this exist", not "can I register it" — the same line the availability
+    caveat draws.
 - [x] Snapchat — ✅ — `snapchat.com/add/{name}` (keyless profile: 200 taken / 404 free; the old note probed a URL shape that no longer exists)
 - [x] Strava — ✅ — `strava.com/athletes/{name}` (keyless public athlete page: 200 taken / 404 free; previously listed as keyed — the profile route needs no token; no documented length rule found, so the row stays unbounded rather than guessing)
 - [x] Swift Package Index — ✅ — `swiftpackageindex.com/{name}` (keyless publisher page: 200 taken / 404 free; the page lists packages, so an account that publishes none 404s and reads as free)
