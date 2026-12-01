@@ -24,6 +24,11 @@ updates:
       # TS 7 and let the major back in.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # Node typings track the runtime major, not the release cadence: a major
+      # here only means a newer Node exists. They follow `.nvmrc` by hand, so
+      # the PR would reopen every few weeks for a version we do not run.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: npm
     directory: '/apps/site'
