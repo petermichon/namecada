@@ -51,9 +51,12 @@ export function validate(input: string): string | null {
 	return toLabel(input);
 }
 
-// The default view is the verdicts; deferred/keyed sources are opt-in.
-export const DEFAULT_FILTER: Filter = ['available', 'taken', 'unknown'];
-export const ALL_STATUSES: Filter = [...DEFAULT_FILTER, 'invalid', 'unsupported'];
+// The default view is every verdict the report can carry, including sources we
+// could not check: the list only holds what the user selected, so hiding an
+// uncheckable row would silently drop a source they asked for. `invalid` stays
+// opt-in because it describes the name, not the source.
+export const DEFAULT_FILTER: Filter = ['available', 'taken', 'unknown', 'unsupported'];
+export const ALL_STATUSES: Filter = [...DEFAULT_FILTER, 'invalid'];
 
 // Order rows alphabetically by their display name, independent of status, so
 // the list stays stable as results stream in. Ties break on the provider URL so

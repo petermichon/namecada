@@ -134,11 +134,11 @@ describe('visibleRows', () => {
 		expect(lookup.visibleRows).toEqual([]);
 	});
 
-	it('hides not-checked sources by default', () => {
+	it('shows not-checked sources by default, since the user selected them', () => {
 		const lookup = new Lookup();
 		lookup.rows = [row('GitHub', 'taken'), row('TikTok', 'unsupported')];
 		expect(lookup.filter).toEqual(DEFAULT_FILTER);
-		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['GitHub']);
+		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['GitHub', 'TikTok']);
 	});
 
 	it('keeps pending rows visible while a verdict is selected', () => {

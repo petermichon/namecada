@@ -88,7 +88,8 @@ function parseSource(raw: unknown): ManifestSource | null {
 		url: row.url,
 		paid: row.paid === true,
 		checked: row.checked === true,
-		selected: row.selected !== false
+		selected: row.selected !== false,
+		note: text(row.note) || undefined
 	};
 }
 
