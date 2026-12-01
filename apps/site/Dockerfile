@@ -3,7 +3,7 @@
 #
 # Built and pushed to ghcr.io/petermichon/namecada-site by
 # .github/workflows/site.yml; deployed from site/compose.yaml.
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /site
 COPY package.json package-lock.json ./
 RUN npm ci
