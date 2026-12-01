@@ -192,9 +192,27 @@ impl Default for MemoryCache {
     }
 }
 
+/// cache_epoch versions a provider's rule inside the cache key, so a semantics
+/// change drops that provider's verdicts and nothing else. Bump the number
+/// beside a provider when its rule changes; the value is part of the on-disk
+/// key, so an old entry simply stops being found.
+fn cache_epoch(provider: &str) -> u16 {
+    match provider {
+        // Version 2 decides on the profile card; version 1 read the page title
+        // and called every private account available.
+        "telegram" => 2,
+        _ => 1,
+    }
+}
+
+/// cache_key joins the provider, its rule version and the label.
+fn cache_key(provider: &str, label: &str) -> String {
+    format!("{provider}:{}:{label}", cache_epoch(provider))
+}
+
 impl MemoryCache {
     pub fn get(&self, provider: &str, label: &str) -> Option<Entry> {
-        let key = format!("{provider}:{label}");
+        let key = cache_key(provider, label);
         let mut entries = self.entries.lock().expect("cache mutex poisoned");
         let entry = entries.get(&key)?.clone();
         if entry.at.elapsed() >= self.ttl {
@@ -208,7 +226,7 @@ impl MemoryCache {
         if status == Status::Unknown {
             return;
         }
-        let key = format!("{provider}:{label}");
+        let key = cache_key(provider, label);
         self.entries.lock().expect("cache mutex poisoned").insert(
             key,
             Entry {
@@ -527,6 +545,14 @@ mod tests {
             self.calls.fetch_add(1, Ordering::SeqCst);
             Ok(Outcome::new(Status::Available))
         }
+    }
+
+    #[test]
+    fn a_rule_version_is_part_of_the_cache_key() {
+        // Only the providers whose rule changed carry a new epoch; the rest keep
+        // their entries across a fix elsewhere.
+        assert_eq!(cache_key("telegram", "example"), "telegram:2:example");
+        assert_eq!(cache_key("npm", "example"), "npm:1:example");
     }
 
     #[test]
