@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseEvent, type CheckClient } from './api';
-import { ALL_STATUSES, byPlatformName, DEFAULT_COST, DEFAULT_FILTER, type Row } from './rows';
+import { ALL_STATUSES, byPlatformName, DEFAULT_FILTER, type Row } from './rows';
 import { Lookup } from './useLookup.svelte';
 import type { Status } from './rows';
 
@@ -177,29 +177,7 @@ describe('visibleRows', () => {
 		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['Domains', 'GitHub', 'npm']);
 	});
 
-	it('filters by cost', () => {
-		const lookup = new Lookup();
-		lookup.rows = [
-			row('Domains', 'taken', 'acema', true),
-			row('GitHub', 'taken'),
-			row('Heroku', 'taken', 'acema', true)
-		];
-		lookup.cost = ['paid'];
-		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['Domains', 'Heroku']);
-	});
-
-	it('selects both cost groups by default', () => {
-		const lookup = new Lookup();
-		lookup.rows = [row('Domains', 'taken', 'acema', true), row('GitHub', 'taken')];
-
-		expect(lookup.cost).toEqual(DEFAULT_COST);
-		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['Domains', 'GitHub']);
-
-		lookup.cost = [];
-		expect(lookup.visibleRows).toEqual([]);
-	});
-
-	it('combines status and cost filters', () => {
+	it('counts only the rows left by the status filter', () => {
 		const lookup = new Lookup();
 		lookup.rows = [
 			row('GitHub', 'taken'),
@@ -207,39 +185,10 @@ describe('visibleRows', () => {
 			row('npm', 'available'),
 			row('Domains', 'taken', 'acema', true)
 		];
-
-		lookup.filter = ['available'];
-		lookup.cost = ['free'];
-		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['Lemmy', 'npm']);
-
-		lookup.filter = ['available', 'taken'];
-		lookup.cost = ['paid'];
-		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['Domains']);
-	});
-
-	it('counts costs across every row', () => {
-		const lookup = new Lookup();
-		lookup.rows = [
-			row('GitHub', 'taken'),
-			row('npm', 'taken'),
-			row('Domains', 'taken', 'acema', true)
-		];
-
-		expect(lookup.costCounts).toEqual({ free: 2, paid: 1 });
-	});
-
-	it('counts only the rows that are visible', () => {
-		const lookup = new Lookup();
-		lookup.rows = [
-			row('GitHub', 'taken'),
-			row('Lemmy', 'available'),
-			row('npm', 'available'),
-			row('Domains', 'taken', 'acema', true)
-		];
-		lookup.cost = ['paid'];
+		lookup.filter = ['taken'];
 		expect(lookup.visibleCounts).toEqual({
 			available: 0,
-			taken: 1,
+			taken: 2,
 			unknown: 0,
 			invalid: 0,
 			unsupported: 0
@@ -266,37 +215,6 @@ describe('counts', () => {
 			unsupported: 1
 		});
 	});
-
-	it('narrows status counts to the selected cost', () => {
-		const lookup = new Lookup();
-		lookup.rows = [
-			row('Domains', 'taken', 'acema', true),
-			row('GitHub', 'available'),
-			row('Lemmy', 'taken')
-		];
-		lookup.cost = ['paid'];
-
-		expect(lookup.counts).toEqual({
-			available: 0,
-			taken: 1,
-			unknown: 0,
-			invalid: 0,
-			unsupported: 0
-		});
-		expect(lookup.statusTotal).toBe(1);
-	});
-
-	it('narrows cost counts to the status filter', () => {
-		const lookup = new Lookup();
-		lookup.rows = [
-			row('Domains', 'taken', 'acema', true),
-			row('GitHub', 'available'),
-			row('Lemmy', 'taken')
-		];
-		lookup.filter = ['taken'];
-
-		expect(lookup.costCounts).toEqual({ free: 1, paid: 1 });
-	});
 });
 
 describe('announcement', () => {
@@ -318,17 +236,6 @@ describe('announcement', () => {
 		lookup.rows = [row('GitHub', 'taken'), row('Lemmy', 'available'), row('PeerTube', 'unknown')];
 		lookup.filter = ['available', 'unknown'];
 		expect(lookup.announcement).toBe('2 shown. 1 available, 0 unavailable, 1 unknown');
-	});
-
-	it('summarises only the rows left by the cost filter', () => {
-		const lookup = new Lookup();
-		lookup.rows = [
-			row('GitHub', 'taken'),
-			row('Lemmy', 'available'),
-			row('Domains', 'taken', 'acema', true)
-		];
-		lookup.cost = ['paid'];
-		expect(lookup.announcement).toBe('1 shown. 0 available, 1 unavailable, 0 unknown');
 	});
 
 	it('mentions visible not-checked sources', () => {
@@ -706,15 +613,13 @@ describe('blank input', () => {
 });
 
 describe('showAll', () => {
-	it('clears the cost filter and includes deferred sources', () => {
+	it('includes deferred sources', () => {
 		const lookup = new Lookup();
 		lookup.filter = ['taken'];
-		lookup.cost = ['paid'];
 
 		lookup.showAll();
 
 		expect(lookup.filter).toEqual(ALL_STATUSES);
-		expect(lookup.cost).toEqual(DEFAULT_COST);
 	});
 });
 
@@ -726,7 +631,6 @@ describe('goHome', () => {
 		lookup.rows = [row('GitHub', 'taken')];
 		lookup.failure = 'unreachable';
 		lookup.filter = ['taken'];
-		lookup.cost = ['paid'];
 		lookup.loading = true;
 
 		lookup.goHome();
@@ -736,7 +640,6 @@ describe('goHome', () => {
 		expect(lookup.rows).toEqual([]);
 		expect(lookup.failure).toBe('');
 		expect(lookup.filter).toEqual(DEFAULT_FILTER);
-		expect(lookup.cost).toEqual(DEFAULT_COST);
 		expect(lookup.loading).toBe(false);
 		expect(lookup.visibleRows).toEqual([]);
 	});

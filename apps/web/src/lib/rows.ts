@@ -1,8 +1,5 @@
 export type Status = 'available' | 'taken' | 'unknown' | 'invalid';
 
-export type CostGroup = 'free' | 'paid';
-export type CostFilter = CostGroup[];
-
 export interface ProviderResult {
 	id: string;
 	platform: string;
@@ -57,7 +54,6 @@ export function validate(input: string): string | null {
 // The default view is the verdicts; deferred/keyed sources are opt-in.
 export const DEFAULT_FILTER: Filter = ['available', 'taken', 'unknown'];
 export const ALL_STATUSES: Filter = [...DEFAULT_FILTER, 'invalid', 'unsupported'];
-export const DEFAULT_COST: CostFilter = ['free', 'paid'];
 
 // Order rows alphabetically by their display name, independent of status, so
 // the list stays stable as results stream in. Ties break on the provider URL so
@@ -79,10 +75,6 @@ export function matchesStatus(row: Row, filter: Filter): boolean {
 	return row.status === 'pending' && filter.some((status) => status !== 'unsupported');
 }
 
-export function matchesCost(row: Row, cost: CostFilter): boolean {
-	return cost.includes(row.paid ? 'paid' : 'free');
-}
-
 // tally counts the verdicts; pending rows are not a verdict.
 export function tally(rows: Row[]): Counts {
 	const counts: Counts = { available: 0, taken: 0, unknown: 0, invalid: 0, unsupported: 0 };
@@ -98,21 +90,10 @@ export function settlePending(rows: Row[]): Row[] {
 	);
 }
 
-// visible is what the list shows: both facets applied, in stable order.
-export function visible(rows: Row[], filter: Filter, cost: CostFilter): Row[] {
+// visible is what the list shows: the status filter applied, in stable order.
+export function visible(rows: Row[], filter: Filter): Row[] {
 	if (filter.length === 0) return [];
-	return rows
-		.filter((row) => matchesStatus(row, filter) && matchesCost(row, cost))
-		.toSorted(byPlatformName);
-}
-
-// costTally honours the status filter, so a cost chip previews its own count.
-export function costTally(rows: Row[], filter: Filter): { free: number; paid: number } {
-	const counts = { free: 0, paid: 0 };
-	for (const row of rows) {
-		if (matchesStatus(row, filter)) counts[row.paid ? 'paid' : 'free']++;
-	}
-	return counts;
+	return rows.filter((row) => matchesStatus(row, filter)).toSorted(byPlatformName);
 }
 
 // announce is the screen-reader summary of the current selection.

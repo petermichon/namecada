@@ -7,7 +7,6 @@
 	import { ModeWatcher, mode, toggleMode } from 'mode-watcher';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button/index.js';
-	import CostFilter from '$lib/components/CostFilter.svelte';
 	import LookupForm from '$lib/components/LookupForm.svelte';
 	import SiteHeader from '$lib/components/SiteHeader.svelte';
 	import RecentMenu from '$lib/components/RecentMenu.svelte';
@@ -216,8 +215,6 @@
 						counts={lookup.counts}
 						total={lookup.statusTotal}
 					/>
-
-					<CostFilter bind:cost={lookup.cost} costCounts={lookup.costCounts} />
 				</section>
 			{/if}
 

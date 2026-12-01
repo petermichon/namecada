@@ -514,8 +514,7 @@ auction, and an expired one is reclaimed the same way. Namecoin (`.bit`) is paid
 too — registering a `d/` name costs NMC. Heroku is also paid (its free
 tier ended in November 2022) but is still surfaced. Every handle, package and
 social source is **free** to register. Each source carries a `paid` flag; the
-report marks paid rows and offers a cost filter, but otherwise renders one
-alphabetical list.
+report marks paid rows and otherwise renders one alphabetical list.
 
 The free-subdomain sources (eu.org, DuckDNS, No-IP, dynv6, noted.lol,
 is-a-good.dev, Cloudflare Pages, Fly.io, ddns.net, ddnsgeek.com, hopto.org, myftp.org,

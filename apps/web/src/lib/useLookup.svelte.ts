@@ -9,14 +9,11 @@ import {
 } from './api';
 import { loadRecent, rememberLabel, clearRecent as clearStoredRecent } from './recent';
 import { hostOf, loadSelection, saveSelection, type SourceChoice } from './selection';
-import { toLabel, type CostFilter } from './rows';
+import { toLabel } from './rows';
 import {
 	announce,
-	costTally,
-	DEFAULT_COST,
 	DEFAULT_FILTER,
 	ALL_STATUSES,
-	matchesCost,
 	settlePending,
 	tally,
 	validate,
@@ -54,7 +51,6 @@ export class Lookup {
 	// away, without a flash of the landing page.
 	lastLabel = $state<string | null>(toLabel(queryParam()));
 	filter = $state<Filter>([...DEFAULT_FILTER]);
-	cost = $state<CostFilter>([...DEFAULT_COST]);
 	// selection is the user's source list; null means "use the default set",
 	// which the first manifest resolves into a concrete list.
 	selection = $state<string[] | null>(loadSelection());
@@ -98,7 +94,6 @@ export class Lookup {
 		this.#inFlight = 0;
 		this.failure = '';
 		this.filter = [...DEFAULT_FILTER];
-		this.cost = [...DEFAULT_COST];
 	}
 
 	// holdRows keeps the previous row slots mounted as pending until the
@@ -342,11 +337,9 @@ export class Lookup {
 		this.recent = clearStoredRecent();
 	};
 
-	// showAll clears every facet and restores the default verdict filter with
-	// deferred sources included.
+	// showAll widens the status filter to include deferred sources.
 	showAll = (): void => {
 		this.filter = [...ALL_STATUSES];
-		this.cost = [...DEFAULT_COST];
 	};
 
 	// goHome returns to the landing state without a reload: it abandons any
@@ -368,9 +361,9 @@ export class Lookup {
 
 	// Selection is what is shown. Pending rows stay visible while a verdict
 	// status is selected so the list does not empty and refill mid-scan.
-	visibleRows = $derived(visible(this.rows, this.filter, this.cost));
+	visibleRows = $derived(visible(this.rows, this.filter));
 
-	counts = $derived(tally(this.rows.filter((row) => matchesCost(row, this.cost))));
+	counts = $derived(tally(this.rows));
 
 	statusTotal = $derived(
 		this.counts.available +
@@ -381,10 +374,6 @@ export class Lookup {
 	);
 
 	visibleCounts = $derived(tally(this.visibleRows));
-
-	// The cost chips honour the status filter, so a chip previews how many rows
-	// selecting it would show.
-	costCounts = $derived(costTally(this.rows, this.filter));
 
 	announcement = $derived(announce(this.visibleRows, this.filter, this.searching));
 }

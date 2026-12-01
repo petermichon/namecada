@@ -148,7 +148,7 @@ row that never answers.
   - `src/lib/platforms.ts` — the result types (`Status`, `ProviderResult`),
     `toLabel`, and `suggestLabel`. The display name in `platformName` and the
     `paid` flag come from the manifest stream; the report renders one
-    alphabetical list with a cost filter and marks paid rows.
+    alphabetical list and marks paid rows.
   - `src/lib/api.ts` — the event contract and the `CheckClient` transport seam.
     `streamFromApi` (the `httpCheckClient`) consumes the `serve` API
     (`POST /v1/check` with `{name, sources}`, NDJSON events); a native shell can
