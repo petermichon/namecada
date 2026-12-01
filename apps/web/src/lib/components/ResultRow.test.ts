@@ -36,10 +36,10 @@ describe('ResultRow', () => {
 		expect(statusSlot(row('unknown'))).toContain('unknown');
 	});
 
-	it('shows the detail that explains an unknown verdict', () => {
+	it('keeps the row to the source, the URL and the verdict', () => {
 		const html = statusSlot({ ...row('unknown'), detail: 'rate limited' });
 
-		expect(html).toContain('rate limited');
+		expect(html).not.toContain('rate limited');
 	});
 
 	it('uses the same rounded row treatment as the status filters', () => {

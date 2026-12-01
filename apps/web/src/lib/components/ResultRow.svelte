@@ -59,16 +59,7 @@
 			<span class="truncate text-sm text-muted-foreground">
 				{text}
 			</span>
-			{#if row.detail}
-				<span class="hidden shrink-0 text-sm text-muted-foreground sm:inline">{row.detail}</span>
-			{/if}
 		</div>
-
-		{#if row.detail && row.status === 'unsupported'}
-			<span class="col-start-1 row-start-3 -mt-0.5 text-xs text-muted-foreground sm:hidden">
-				{row.detail}
-			</span>
-		{/if}
 
 		<span
 			class="col-start-2 row-span-2 row-start-1 flex items-center gap-1.5 justify-self-end text-sm sm:col-start-3 sm:row-span-1 {status.cls}"

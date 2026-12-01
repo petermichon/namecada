@@ -58,6 +58,11 @@
 				Every check runs live. No accounts, no tracking, nothing stored.
 			</p>
 
+			<p class="mt-2 text-sm leading-5 text-muted-foreground">
+				Some sources can’t be checked automatically — sites behind a login, sites that block bots,
+				and sites that answer the same for every name.
+			</p>
+
 			<p class="mt-3 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground">
 				<InfoIcon class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
 				<span>Availability doesn’t guarantee you can register the name.</span>
