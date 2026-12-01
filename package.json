@@ -66,10 +66,10 @@
 		"apps/desktop/src-tauri/**/*.rs": "rustfmt --edition 2021"
 	},
 	"devDependencies": {
-		"@tauri-apps/cli": "2.12.6",
+		"@tauri-apps/cli": "2.13.0",
 		"concurrently": "^10.0.7",
 		"husky": "^9.1.7",
-		"lint-staged": "^17.6.2"
+		"lint-staged": "^17.6.3"
 	},
 	"license": "MIT OR Apache-2.0"
 }
