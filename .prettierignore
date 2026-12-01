@@ -4,3 +4,8 @@
 /README.md
 /AGENTS.md
 /docs/
+
+# The fixtures are generated 2-space JSON and a frozen parity oracle: the capture
+# tool writes them, nothing formats them, and a prettier pass would rewrite every
+# line of the catalogue for no reason.
+/fixtures/

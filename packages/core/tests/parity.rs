@@ -16,7 +16,10 @@ fn fixture_path(label: &str, id: &str) -> PathBuf {
     repo_path(&format!("fixtures/{label}/{id}.json"))
 }
 
-const LABELS: &[&str] = &["acema", "google"];
+// zzqxnvcx is free on its sources, so the "available" branches have a captured
+// page to replay as well as the taken ones. `example` is a private Telegram
+// account, the case the page-title rule called available.
+const LABELS: &[&str] = &["acema", "google", "zzqxnvcx", "example"];
 
 #[test]
 fn manifest_loads() {
