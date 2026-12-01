@@ -39,7 +39,8 @@ fn run() -> Result<(), Box<dyn Error>> {
     );
     let manifest = Arc::new(manifest);
     let presets = Presets::embedded()?;
-    presets.validate(&checked)?;
+    let known: HashSet<String> = manifest.sources.iter().map(|s| s.id.clone()).collect();
+    presets.validate(&known)?;
     let presets = Arc::new(presets);
     let engine = Arc::new(Engine::new(providers).with_cache(Arc::new(MemoryCache::new())));
     let jobs: Arc<Jobs> = Arc::new(Jobs::new());
@@ -129,10 +130,17 @@ fn handle(
     };
 
     // An explicit list wins over the default preset; an empty list means the
-    // user deselected everything, which is a valid scan of nothing.
+    // user deselected everything, which is a valid scan of nothing. The list
+    // may name sources the app cannot check: they stay selected (the report
+    // says "not checked") but start no provider.
     let sources = body.as_ref().and_then(|body| body.sources.clone());
     let selected: HashSet<String> = match sources {
-        Some(ids) => ids.into_iter().filter(|id| checked.contains(id)).collect(),
+        Some(ids) => {
+            let known: HashSet<&str> = manifest.sources.iter().map(|s| s.id.as_str()).collect();
+            ids.into_iter()
+                .filter(|id| known.contains(id.as_str()))
+                .collect()
+        }
         None => presets.ids(DEFAULT_PRESET, checked),
     };
     let key = selection_key(&selected);
@@ -160,7 +168,25 @@ fn handle(
             let engine = Arc::new(engine.select(&selected));
             jobs.start(engine, &label, &key)
         });
-    stream_ndjson(request, manifest, checked, &selected, &label, &job, cursor);
+    let mut defaults: Vec<String> = presets.ids(DEFAULT_PRESET, checked).into_iter().collect();
+    defaults.sort();
+    let report = Report {
+        manifest,
+        checked,
+        selected: &selected,
+        defaults: &defaults,
+        label: &label,
+    };
+    stream_ndjson(request, &report, &job, cursor);
+}
+
+/// Report is the per-request view of the registry the writer needs.
+struct Report<'a> {
+    manifest: &'a Manifest,
+    checked: &'a HashSet<String>,
+    selected: &'a HashSet<String>,
+    defaults: &'a [String],
+    label: &'a str,
 }
 
 /// stream_ndjson writes the response itself instead of going through tiny_http's
@@ -168,15 +194,7 @@ fn handle(
 /// Encoder, which buffers 8 KiB before writing: with one short line per provider
 /// that meant the UI saw nothing until ~45 results had accumulated. Writing the
 /// chunks here lets every event flush as it resolves.
-fn stream_ndjson(
-    request: Request,
-    manifest: &Manifest,
-    checked: &HashSet<String>,
-    selected: &HashSet<String>,
-    label: &str,
-    job: &ScanJob,
-    cursor: usize,
-) {
+fn stream_ndjson(request: Request, report: &Report<'_>, job: &ScanJob, cursor: usize) {
     let mut writer = request.into_writer();
     let head = "HTTP/1.1 200 OK\r\n\
                 Content-Type: application/x-ndjson\r\n\
@@ -186,25 +204,28 @@ fn stream_ndjson(
     if writer.write_all(head.as_bytes()).is_err() {
         return;
     }
-    if let Err(err) = write_events(&mut writer, manifest, checked, selected, label, job, cursor) {
+    if let Err(err) = write_events(&mut writer, report, job, cursor) {
         eprintln!("response failed: {err}");
     }
 }
 
 fn write_events<W: Write>(
     writer: &mut W,
-    manifest: &Manifest,
-    checked: &HashSet<String>,
-    selected: &HashSet<String>,
-    label: &str,
+    report: &Report<'_>,
     job: &ScanJob,
     cursor: usize,
 ) -> io::Result<()> {
     write_event(
         writer,
         &ManifestEvent::new(
-            label,
-            events::source_events(manifest, checked, selected, label),
+            report.label,
+            events::source_events(
+                report.manifest,
+                report.checked,
+                report.selected,
+                report.label,
+            ),
+            report.defaults.to_vec(),
         ),
     )?;
 
@@ -353,7 +374,15 @@ mod tests {
         }
 
         let mut body = Vec::new();
-        write_events(&mut body, &manifest, &checked, &checked, "acema", &job, 0).unwrap();
+        let defaults: Vec<String> = checked.iter().cloned().collect();
+        let report = Report {
+            manifest: &manifest,
+            checked: &checked,
+            selected: &checked,
+            defaults: &defaults,
+            label: "acema",
+        };
+        write_events(&mut body, &report, &job, 0).unwrap();
         let body = String::from_utf8(body).unwrap();
 
         assert!(body.contains("\"type\":\"manifest\""));

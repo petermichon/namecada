@@ -119,17 +119,22 @@ unauthenticated requests (GitHub: 60/hour per IP).
 ## Source selection
 
 A scan covers an explicit list of source ids, chosen in the app's source
-picker. `fixtures/presets.json` holds the default set (`essentials`); a request
-that omits the list falls back to it. The list is too long for a query string
-at catalogue size, so the client sends it in the body of `POST /v1/check`
-(`{"name": "...", "sources": ["npm", ...]}`); `GET` still works for a quick
-manual check.
+picker. The picker lists every row in the manifest, including the ones with no
+provider: the list is *what to report*, the status is *what the app could
+check*, and the two differ. A selected source without a provider simply reports
+"not checked".
 
-The manifest event carries a `selected` flag per source, so the client hides
-rows outside the list while keeping the deferred ones (no provider) visible.
-Presets are validated against the provider table at startup and in
-`tests/backlog.rs`, so a renamed source cannot leave a selected row that never
-answers.
+`fixtures/presets.json` holds the default list (`essentials`); a request that
+omits the list falls back to it. The list is too long for a query string at
+catalogue size, so the client sends it in the body of `POST /v1/check`
+(`{"name": "...", "sources": ["npm", ...]}`); `GET` still works for a quick
+manual check. Ids without a provider are kept in the selection but start no
+provider.
+
+The manifest event carries a `selected` flag per source, so the client renders
+exactly the chosen rows. Presets are validated against the provider table at
+startup and in `tests/backlog.rs`, so a renamed source cannot leave a selected
+row that never answers.
 
 ## Layout
 

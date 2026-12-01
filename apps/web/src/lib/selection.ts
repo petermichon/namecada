@@ -4,7 +4,7 @@
 const KEY = 'namecada.sources';
 
 /** SourceChoice is one row of the source picker. */
-export type SourceChoice = { id: string; platformName: string; selected: boolean };
+export type SourceChoice = { id: string; platformName: string };
 
 /** loadSelection returns the stored ids, or null for "use the default set". */
 export function loadSelection(): string[] | null {

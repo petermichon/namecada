@@ -28,6 +28,8 @@ export interface ManifestEvent {
 	type: 'manifest';
 	label: string;
 	sources: ManifestSource[];
+	// defaults is the curated set the Reset action returns to.
+	defaults?: string[];
 }
 
 export interface ResultEvent extends Omit<ProviderResult, 'status'> {
@@ -130,7 +132,10 @@ export function parseEvent(line: string): CheckEvent | null {
 			return {
 				type: 'manifest',
 				label: text(row.label),
-				sources: row.sources.flatMap((source) => parseSource(source) ?? [])
+				sources: row.sources.flatMap((source) => parseSource(source) ?? []),
+				defaults: Array.isArray(row.defaults)
+					? row.defaults.filter((id): id is string => typeof id === 'string')
+					: []
 			};
 		case 'result':
 			return parseResult(row);

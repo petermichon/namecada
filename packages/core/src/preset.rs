@@ -55,9 +55,11 @@ impl Presets {
         }
     }
 
-    /// validate rejects a preset that names a source with no provider: the row
-    /// would be selected and then never answer.
-    pub fn validate(&self, checked: &HashSet<String>) -> Result<(), Error> {
+    /// validate rejects a preset that names a source the manifest does not
+    /// have. The source need not have a provider: the picker lists every source
+    /// and the status says whether it was checked, so a default may name a
+    /// source the app cannot fetch.
+    pub fn validate(&self, known: &HashSet<String>) -> Result<(), Error> {
         let mut seen = HashSet::new();
         for preset in &self.presets {
             if !seen.insert(preset.id.as_str()) {
@@ -67,9 +69,9 @@ impl Presets {
                 )));
             }
             for id in &preset.sources {
-                if !checked.contains(id) {
+                if !known.contains(id) {
                     return Err(Error::Invalid(format!(
-                        "preset {:?} names {:?}, which has no provider",
+                        "preset {:?} names {:?}, which is not in the manifest",
                         preset.id, id
                     )));
                 }

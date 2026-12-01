@@ -1,4 +1,5 @@
 import { onMount } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import {
 	appCheckClient,
 	isAbort,
@@ -54,12 +55,18 @@ export class Lookup {
 	lastLabel = $state<string | null>(toLabel(queryParam()));
 	filter = $state<Filter>([...DEFAULT_FILTER]);
 	cost = $state<CostFilter>([...DEFAULT_COST]);
-	// selection is the user's source list; null means "use the default set".
+	// selection is the user's source list; null means "use the default set",
+	// which the first manifest resolves into a concrete list.
 	selection = $state<string[] | null>(loadSelection());
-	// sources mirrors the checkable rows for the picker, in manifest order.
+	// sources is the static list of checkable rows for the picker; the chosen
+	// ids live in `selection`, so a bulk toggle never rebuilds 500 objects.
 	sources = $state<SourceChoice[]>([]);
+	// defaults is the curated set the Reset button restores, sent with the
+	// manifest so resetting does not have to wait for a scan.
+	defaults = $state<string[]>([]);
+	selectedIds = $derived(new SvelteSet(this.selection ?? []));
 	sourcesTotal = $derived(this.sources.length);
-	sourcesSelected = $derived(this.sources.filter((source) => source.selected).length);
+	sourcesSelected = $derived(this.selection?.length ?? 0);
 	// recent is the landing page's list of previous searches, newest first.
 	recent = $state<string[]>(loadRecent());
 
@@ -72,7 +79,9 @@ export class Lookup {
 	// running and the client asks for the remainder instead of settling.
 	#next: StreamOptions | null = null;
 	#timer: ReturnType<typeof setTimeout> | null = null;
-	#selectTimer: ReturnType<typeof setTimeout> | null = null;
+	// dirty marks a source-list change that still owes a scan, applied when the
+	// picker closes.
+	#dirty = false;
 	#inFlight = 0;
 	#client: CheckClient;
 
@@ -83,10 +92,7 @@ export class Lookup {
 	// reset abandons any in-flight scan and clears the per-scan feedback.
 	#reset(): void {
 		this.#clearTimer();
-		if (this.#selectTimer !== null) {
-			clearTimeout(this.#selectTimer);
-			this.#selectTimer = null;
-		}
+		this.#dirty = false;
 		this.#controller?.abort();
 		this.#controller = null;
 		this.#inFlight = 0;
@@ -133,37 +139,43 @@ export class Lookup {
 		this.#stream(label, generation);
 	};
 
-	// setSelection stores the new list and re-checks shortly after the last
-	// toggle, so dragging through the picker costs one scan, not one per click.
+	// select stores the new list without re-checking: the picker applies it when
+	// it closes, so a bulk toggle never fights a scan the user cannot see yet.
 	#select(ids: string[] | null): void {
 		this.selection = ids;
+		this.#dirty = true;
 		saveSelection(ids);
-		if (this.#selectTimer !== null) clearTimeout(this.#selectTimer);
-		this.#selectTimer = setTimeout(() => {
-			this.#selectTimer = null;
-			if (this.lastLabel) this.check({ sync: false });
-		}, 250);
 	}
 
+	// applySelection runs the deferred re-check after the picker closes.
+	applySelection = (): void => {
+		if (!this.#dirty) return;
+		this.#dirty = false;
+		if (this.lastLabel) this.check({ sync: false });
+	};
+
 	toggleSource = (id: string): void => {
-		const sources = this.sources.map((source) =>
-			source.id === id ? { ...source, selected: !source.selected } : source
-		);
-		this.sources = sources;
-		this.#select(sources.filter((source) => source.selected).map((source) => source.id));
+		const current = this.selection ?? [];
+		this.#select(current.includes(id) ? current.filter((each) => each !== id) : [...current, id]);
 	};
 
-	selectAllSources = (): void => {
-		this.sources = this.sources.map((source) => ({ ...source, selected: true }));
-		this.#select(this.sources.map((source) => source.id));
+	// setSources checks or unchecks a batch; the picker's header applies it to
+	// the rows its search currently shows.
+	setSources = (ids: string[], selected: boolean): void => {
+		const next = new SvelteSet(this.selection ?? []);
+		for (const id of ids) {
+			if (selected) next.add(id);
+			else next.delete(id);
+		}
+		this.#select([...next]);
 	};
 
-	clearSources = (): void => {
-		this.sources = this.sources.map((source) => ({ ...source, selected: false }));
-		this.#select([]);
+	// resetSources restores the curated default set instantly; the deferred scan
+	// then confirms it.
+	resetSources = (): void => {
+		if (this.defaults.length) this.#select([...this.defaults]);
+		else this.#select(null);
 	};
-
-	useDefaultSources = (): void => this.#select(null);
 
 	// stream runs one scan. The generation guard stops a stale stream from
 	// writing rows once a newer check has started.
@@ -256,16 +268,31 @@ export class Lookup {
 
 	#apply(event: CheckEvent, label: string): void {
 		if (event.type === 'manifest') {
-			const selected = event.sources.filter((source) => source.checked);
-			this.sources = selected.map((source) => ({
+			// The curated set comes with every manifest, so Reset is instant.
+			if (event.defaults?.length) this.defaults = event.defaults;
+			// Every row is in the picker; whether the app can check it is a result
+			// concern, not a selection one.
+			this.sources = event.sources.map((source) => ({
 				id: source.id,
-				platformName: source.platformName,
-				selected: source.selected !== false
+				platformName: source.platformName
 			}));
-			// Unselected sources are outside the current list, so they are not rows
-			// at all; the deferred ones (no provider) stay visible either way.
+			const known = new SvelteSet(this.sources.map((source) => source.id));
+			if (this.selection === null) {
+				// The server picked the default set; adopt it so the picker and the
+				// next scan work from the same concrete list.
+				const picked = event.sources
+					.filter((source) => source.selected !== false)
+					.map((source) => source.id);
+				this.selection = picked;
+				saveSelection(picked);
+			} else if (this.selection.some((id) => !known.has(id))) {
+				// Drop ids a deleted source left behind.
+				this.selection = this.selection.filter((id) => known.has(id));
+			}
+			// The report shows what the user asked for; a row without a provider
+			// still appears, marked "not checked" by its status.
 			this.rows = event.sources
-				.filter((source) => !source.checked || source.selected !== false)
+				.filter((source) => source.selected !== false)
 				.map((source) => ({
 					id: source.id,
 					platform: source.id,

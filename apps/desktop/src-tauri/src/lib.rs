@@ -99,12 +99,21 @@ async fn check(
     }
 
     // An explicit list wins over the default set; an empty list means the user
-    // deselected everything.
+    // deselected everything. Sources the app cannot check stay selected (the
+    // report says "not checked") but start no provider.
+    let defaults = state.defaults.clone();
     let selected: HashSet<String> = match sources {
-        Some(ids) => ids
-            .into_iter()
-            .filter(|id| state.checked.contains(id))
-            .collect(),
+        Some(ids) => {
+            let known: HashSet<&str> = state
+                .manifest
+                .sources
+                .iter()
+                .map(|s| s.id.as_str())
+                .collect();
+            ids.into_iter()
+                .filter(|id| known.contains(id.as_str()))
+                .collect()
+        }
         None => state.defaults.clone(),
     };
 
@@ -116,7 +125,9 @@ async fn check(
 
     tauri::async_runtime::spawn_blocking(move || {
         let sources = events::source_events(&manifest, &checked, &selected, &label);
-        if send(&on_event, &ManifestEvent::new(&label, sources)).is_err() {
+        let mut defaults: Vec<String> = defaults.into_iter().collect();
+        defaults.sort();
+        if send(&on_event, &ManifestEvent::new(&label, sources, defaults)).is_err() {
             return;
         }
         for result in engine.scan_with_deadline(&label, SCAN_BUDGET) {
@@ -148,8 +159,9 @@ pub fn run() {
         .map(|provider| provider.id().to_string())
         .collect();
     let presets = Presets::embedded().expect("embedded presets");
+    let known: HashSet<String> = manifest.sources.iter().map(|s| s.id.clone()).collect();
     presets
-        .validate(&checked)
+        .validate(&known)
         .expect("embedded presets are valid");
     let defaults = presets.ids(DEFAULT_PRESET, &checked);
     let base = Engine::new(providers);

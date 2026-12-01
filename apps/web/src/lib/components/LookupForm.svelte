@@ -1,5 +1,4 @@
 <script lang="ts">
-	import ArrowRightIcon from '@lucide/svelte/icons/arrow-right';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import XIcon from '@lucide/svelte/icons/x';
 	import * as InputGroup from '$lib/components/ui/input-group/index.js';
@@ -26,15 +25,12 @@
 	<InputGroup.Root
 		class="h-11 rounded-xl border-border bg-card shadow-xs has-[[data-slot=input-group-control]:focus-visible]:border-foreground/25 has-[[data-slot=input-group-control]:focus-visible]:ring-0"
 	>
-		<InputGroup.Addon class="pl-3">
-			<SearchIcon class="size-4" aria-hidden="true" />
-		</InputGroup.Addon>
 		<label for="domain" class="sr-only">Name</label>
 		<InputGroup.Input
 			id="domain"
 			name="domain"
 			bind:value
-			class="h-full text-base md:text-sm"
+			class="h-full pl-3.5 text-base md:text-sm"
 			{@attach autofocus}
 			onkeydown={(e) => {
 				if (e.key === 'Escape') value = '';
@@ -50,22 +46,25 @@
 				<InputGroup.Button
 					size="icon-sm"
 					type="button"
-					class="size-10 rounded-lg sm:size-8"
+					class="relative size-10 rounded-lg after:absolute after:-inset-0.5 after:content-[''] sm:size-8 sm:after:hidden"
 					onmousedown={(e) => e.preventDefault()}
 					onclick={() => (value = '')}
 					aria-label="Clear name"
 				>
-					<XIcon class="size-3.5" />
+					<XIcon class="size-4 sm:size-3.5" />
 				</InputGroup.Button>
 			{/if}
 			<InputGroup.Button
 				variant="default"
 				size="icon-sm"
-				class="size-10 rounded-lg sm:size-9"
+				class="relative size-10 rounded-lg after:absolute after:-inset-0.5 after:content-[''] sm:size-9 sm:after:hidden"
 				type="submit"
 				aria-label={loading ? 'Check name again' : 'Check name'}
 			>
-				<ArrowRightIcon class="size-4 text-white dark:text-primary-foreground" />
+				<SearchIcon
+					class="size-5 text-white sm:size-4 dark:text-primary-foreground"
+					aria-hidden="true"
+				/>
 			</InputGroup.Button>
 		</InputGroup.Addon>
 	</InputGroup.Root>

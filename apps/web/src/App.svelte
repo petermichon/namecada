@@ -157,10 +157,12 @@
 					<SourcePicker
 						sources={lookup.sources}
 						selected={lookup.sourcesSelected}
+						selectedIds={lookup.selectedIds}
 						ontoggle={(id) => lookup.toggleSource(id)}
-						onall={() => lookup.selectAllSources()}
-						onnone={() => lookup.clearSources()}
-						ondefaults={() => lookup.useDefaultSources()}
+						onall={(ids) => lookup.setSources(ids, true)}
+						onnone={(ids) => lookup.setSources(ids, false)}
+						onreset={() => lookup.resetSources()}
+						onclose={() => lookup.applySelection()}
 					/>
 				</div>
 			{/snippet}

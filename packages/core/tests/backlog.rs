@@ -67,13 +67,16 @@ fn every_provider_has_a_row() {
     }
 }
 
-/// A preset names source ids by hand, so a renamed or dropped provider would
-/// otherwise leave a selected row that never answers.
+/// A preset names source ids by hand, so a renamed or dropped row would
+/// otherwise leave an id that no longer exists. The row need not have a
+/// provider: the picker lists every source, and the status says whether it was
+/// checked.
 #[test]
-fn presets_only_name_checkable_rows() {
-    let (_, checked) = inventory();
+fn presets_only_name_known_rows() {
+    let (manifest, _) = inventory();
     let presets = Presets::embedded().expect("presets");
-    presets.validate(&checked).expect("presets are valid");
+    let known: HashSet<String> = manifest.sources.iter().map(|s| s.id.clone()).collect();
+    presets.validate(&known).expect("presets are valid");
 }
 
 /// The backlog is hand-written and was updated in place long enough that nine

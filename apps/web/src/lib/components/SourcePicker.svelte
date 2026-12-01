@@ -1,32 +1,44 @@
 <script lang="ts">
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
+	import XIcon from '@lucide/svelte/icons/x';
 	import { Input } from '$lib/components/ui/input/index.js';
 
 	export type PickerSource = {
 		id: string;
 		platformName: string;
-		selected: boolean;
 	};
 
 	let {
 		sources,
 		selected,
+		selectedIds,
 		ontoggle,
 		onall,
 		onnone,
-		ondefaults
+		onreset,
+		onclose
 	}: {
 		sources: PickerSource[];
 		selected: number;
+		selectedIds: Set<string>;
 		ontoggle: (id: string) => void;
-		onall: () => void;
-		onnone: () => void;
-		ondefaults: () => void;
+		onall: (ids: string[]) => void;
+		onnone: (ids: string[]) => void;
+		onreset: () => void;
+		onclose: () => void;
 	} = $props();
 
 	let open = $state(false);
 	let query = $state('');
+	let allBox = $state<HTMLInputElement | null>(null);
+	// The list can hold every source, so only the rows near the viewport are
+	// rendered: a bulk toggle then touches a screenful of inputs, not 500.
+	const ROW = 32;
+	const OVERSCAN = 8;
+	let scroller = $state<HTMLElement | null>(null);
+	let scrollTop = $state(0);
+	let viewport = $state(0);
 
 	const filtered = $derived.by(() => {
 		const need = query.trim().toLowerCase();
@@ -37,10 +49,36 @@
 		);
 	});
 
+	const start = $derived(
+		Math.max(0, Math.min(filtered.length, Math.floor(scrollTop / ROW) - OVERSCAN))
+	);
+	const windowRows = $derived(
+		filtered.slice(start, start + Math.ceil(viewport / ROW) + OVERSCAN * 2)
+	);
+	const padTop = $derived(start * ROW);
+	const padBottom = $derived(Math.max(0, (filtered.length - start - windowRows.length) * ROW));
+
+	const pickedVisible = $derived(filtered.filter((source) => selectedIds.has(source.id)).length);
+
 	function close() {
 		open = false;
 		query = '';
+		onclose();
 	}
+
+	// A new query restarts the list at the top, so the window never points past
+	// the matches.
+	function resetScroll() {
+		scrollTop = 0;
+		if (scroller) scroller.scrollTop = 0;
+	}
+
+	// The header box summarises the visible rows: checked when all of them are
+	// selected, a dash when only some are.
+	$effect(() => {
+		if (!allBox) return;
+		allBox.indeterminate = pickedVisible > 0 && pickedVisible < filtered.length;
+	});
 </script>
 
 <svelte:window
@@ -85,63 +123,77 @@
 				<button
 					type="button"
 					onclick={close}
-					class="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+					aria-label="Close"
+					class="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 				>
-					Done
+					<XIcon class="size-4" aria-hidden="true" />
 				</button>
 			</header>
 
-			<div class="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3">
-				<Input bind:value={query} placeholder="Search sources…" autofocus />
+			<div class="flex min-h-0 flex-1 flex-col px-4 py-3">
+				<Input bind:value={query} placeholder="Search sources…" autofocus oninput={resetScroll} />
 
-				<div class="flex items-center gap-1 text-sm">
-					<button
-						type="button"
-						onclick={onall}
-						class="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+				<div class="-mx-2 mt-3 flex items-center gap-3 border-b border-border px-2 pt-3 pb-2.5">
+					<label
+						class="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm font-medium"
 					>
-						All
-					</button>
-					<button
-						type="button"
-						onclick={onnone}
-						class="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-					>
-						None
-					</button>
-					<button
-						type="button"
-						onclick={ondefaults}
-						class="rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-					>
-						Defaults
-					</button>
-					<span class="ml-auto text-xs text-muted-foreground tabular-nums">
+						<input
+							bind:this={allBox}
+							type="checkbox"
+							class="size-4 shrink-0 accent-foreground"
+							checked={filtered.length > 0 && pickedVisible === filtered.length}
+							onchange={(event) => {
+								if (event.currentTarget.checked) {
+									onall(filtered.map((source) => source.id));
+								} else {
+									onnone(filtered.map((source) => source.id));
+								}
+							}}
+						/>
+						<span class="truncate">Select all</span>
+					</label>
+					<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
 						{selected} of {sources.length}
 					</span>
+					<button
+						type="button"
+						onclick={onreset}
+						class="shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+					>
+						Reset
+					</button>
 				</div>
 
-				<ul class="-mx-2 min-h-0 flex-1 overflow-y-auto">
-					{#each filtered as source (source.id)}
-						<li>
-							<label
-								class="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
-							>
-								<input
-									type="checkbox"
-									class="size-4 shrink-0 accent-foreground"
-									checked={source.selected}
-									onchange={() => ontoggle(source.id)}
-								/>
-								<span class="truncate">{source.platformName}</span>
-							</label>
-						</li>
-					{:else}
-						<li class="px-2 py-6 text-center text-sm text-muted-foreground">
-							No sources match “{query}”.
-						</li>
-					{/each}
-				</ul>
+				<div
+					bind:this={scroller}
+					bind:clientHeight={viewport}
+					onscroll={(event) => (scrollTop = event.currentTarget.scrollTop)}
+					class="-mx-2 min-h-0 flex-1 overflow-y-auto pt-1"
+				>
+					<div style:height="{padTop}px"></div>
+					<ul>
+						{#each windowRows as source (source.id)}
+							<li>
+								<label
+									class="flex h-8 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm hover:bg-muted"
+								>
+									<input
+										type="checkbox"
+										class="size-4 shrink-0 accent-foreground"
+										checked={selectedIds.has(source.id)}
+										onchange={() => ontoggle(source.id)}
+									/>
+									<span class="truncate">{source.platformName}</span>
+								</label>
+							</li>
+						{:else}
+							<li class="px-2 py-6 text-center text-sm text-muted-foreground">
+								No sources match “{query}”.
+							</li>
+						{/each}
+					</ul>
+					<div style:height="{padBottom}px"></div>
+				</div>
 			</div>
 		</div>
 	</div>

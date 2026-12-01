@@ -18,6 +18,9 @@ pub struct ManifestEvent<'a> {
     pub kind: &'static str,
     pub label: &'a str,
     pub sources: Vec<SourceEvent<'a>>,
+    /// defaults is the curated set a reset returns to, so the client can apply
+    /// it without waiting for a scan.
+    pub defaults: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -73,11 +76,12 @@ pub struct DoneEvent {
 }
 
 impl<'a> ManifestEvent<'a> {
-    pub fn new(label: &'a str, sources: Vec<SourceEvent<'a>>) -> Self {
+    pub fn new(label: &'a str, sources: Vec<SourceEvent<'a>>, defaults: Vec<String>) -> Self {
         Self {
             kind: "manifest",
             label,
             sources,
+            defaults,
         }
     }
 }

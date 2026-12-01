@@ -466,27 +466,33 @@ describe('check', () => {
 		await vi.waitFor(() => expect(lookup.loading).toBe(false));
 
 		expect(lookup.rows.map((r) => r.id)).toEqual(['npm', 'tiktok']);
-		expect(lookup.sourcesSelected).toBe(1);
-		expect(lookup.sourcesTotal).toBe(2);
+		expect(lookup.sourcesSelected).toBe(2);
+		expect(lookup.sourcesTotal).toBe(3);
 	});
 
 	it('tracks the explicit selection when sources are toggled', () => {
 		const lookup = new Lookup();
+		lookup.selection = ['npm'];
 		lookup.sources = [
-			{ id: 'npm', platformName: 'npm', selected: true },
-			{ id: 'lemmy', platformName: 'Lemmy', selected: false }
+			{ id: 'npm', platformName: 'npm' },
+			{ id: 'lemmy', platformName: 'Lemmy' }
 		];
 
 		lookup.toggleSource('lemmy');
 		expect(lookup.sourcesSelected).toBe(2);
 		expect(lookup.selection).toEqual(['npm', 'lemmy']);
 
-		lookup.clearSources();
+		lookup.setSources(['npm', 'lemmy'], false);
 		expect(lookup.sourcesSelected).toBe(0);
 		expect(lookup.selection).toEqual([]);
 
-		lookup.useDefaultSources();
-		expect(lookup.selection).toBeNull();
+		lookup.setSources(['lemmy'], true);
+		expect(lookup.sourcesSelected).toBe(1);
+		expect(lookup.selection).toEqual(['lemmy']);
+
+		lookup.defaults = ['npm', 'lemmy'];
+		lookup.resetSources();
+		expect(lookup.selection).toEqual(['npm', 'lemmy']);
 		lookup.goHome();
 	});
 
