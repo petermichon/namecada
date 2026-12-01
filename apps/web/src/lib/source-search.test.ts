@@ -52,36 +52,50 @@ describe('filterSources', () => {
 describe('orderSources', () => {
 	const ALL = [GITHUB, NPM, GITLAB, CRATES];
 
-	it('floats the ticked rows, keeping registry order on both sides', () => {
+	// crates.io, GitHub, GitLab, npm, ignoring case.
+	const ALPHABETICAL = ['crates', 'github', 'gitlab', 'npm'];
+
+	it('floats the ticked rows, sorting both blocks alphabetically', () => {
 		expect(orderSources(ALL, new Set(['crates'])).map((s) => s.id)).toEqual([
 			'crates',
 			'github',
-			'npm',
-			'gitlab'
+			'gitlab',
+			'npm'
 		]);
 		expect(orderSources(ALL, new Set(['npm', 'crates'])).map((s) => s.id)).toEqual([
-			'npm',
 			'crates',
+			'npm',
 			'github',
 			'gitlab'
 		]);
 	});
 
-	it('leaves the list alone when the snapshot is empty', () => {
-		expect(orderSources(ALL, new Set()).map((s) => s.id)).toEqual([
-			'github',
-			'npm',
-			'gitlab',
-			'crates'
+	it('sorts alphabetically ignoring case when the snapshot is empty', () => {
+		expect(orderSources(ALL, new Set()).map((s) => s.id)).toEqual(ALPHABETICAL);
+	});
+
+	it('puts letters first, then digits, then the TLD rows', () => {
+		const mixed: SourceChoice[] = [
+			{ id: 'domain.org', platformName: '.org', host: 'org' },
+			{ id: '9gag', platformName: '9GAG' },
+			{ id: 'about-me', platformName: 'About.me' },
+			{ id: 'domain.com', platformName: '.com' }
+		];
+
+		expect(orderSources(mixed, new Set()).map((s) => s.id)).toEqual([
+			'about-me',
+			'9gag',
+			'domain.com',
+			'domain.org'
 		]);
 	});
 
 	it('ignores ids the list does not carry', () => {
 		expect(orderSources(ALL, new Set(['rails', 'gitlab'])).map((s) => s.id)).toEqual([
 			'gitlab',
+			'crates',
 			'github',
-			'npm',
-			'crates'
+			'npm'
 		]);
 	});
 });
