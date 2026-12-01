@@ -25,8 +25,8 @@
 	const pending = $derived(row.status === 'pending');
 	const status = $derived(STATUS[row.status]);
 	const text = $derived(row.url.replace(/^https?:\/\//, ''));
-	// A row that is still checking or already taken is de-emphasised.
-	const muted = $derived(pending || row.status === 'taken');
+	// The URL is neutral: it says what was checked and is the way to check it,
+	// whichever way the verdict went.
 	const Icon = $derived(status.Icon);
 </script>
 
@@ -56,7 +56,7 @@
 		<div
 			class="col-start-1 row-start-2 flex min-w-0 items-center gap-2 sm:col-start-2 sm:row-start-1"
 		>
-			<span class="truncate text-sm {muted ? 'text-muted-foreground' : 'text-foreground'}">
+			<span class="truncate text-sm text-muted-foreground">
 				{text}
 			</span>
 			{#if row.detail}
