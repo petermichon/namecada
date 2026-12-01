@@ -64,6 +64,10 @@ Root scripts (run from the repo root):
 Rust scripts require `cargo` on `PATH` (rustup, then a new shell or
 `source "$HOME/.cargo/env"`); `rust-toolchain.toml` pins the stable toolchain.
 
+Node scripts need Node 26 (`.nvmrc`); `devEngines.runtime` in `package.json`
+makes `npm install` fail on any other version, and `engines` stays a `>=24`
+floor. Bump both when the LTS line moves, and let `@types/node` follow.
+
 Run `npm run verify` (the canonical check) before finishing. The app calls
 `/v1` on its own origin; Vite proxies that to the development server on `:8080`. `serve` is
 a development/CLI harness; the packaged app is Tauri and calls `core` directly
