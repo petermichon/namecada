@@ -13,6 +13,7 @@
 		sources,
 		selected,
 		selectedIds,
+		defaults,
 		ontoggle,
 		onall,
 		onnone,
@@ -22,6 +23,7 @@
 		sources: PickerSource[];
 		selected: number;
 		selectedIds: Set<string>;
+		defaults: string[];
 		ontoggle: (id: string) => void;
 		onall: (ids: string[]) => void;
 		onnone: (ids: string[]) => void;
@@ -98,6 +100,11 @@
 	function restoreDefaults() {
 		confirming = false;
 		onreset();
+		// The selection just snapped back to the default set, so the order has to
+		// follow it; leaving the old snapshot in place shows a block of unticked
+		// rows that are no longer the selection.
+		pinned = new Set(defaults);
+		resetScroll();
 		restoreButton?.focus();
 	}
 
@@ -323,7 +330,8 @@
 					<h2 id="restore-title" class="text-base font-semibold">Restore the default sources?</h2>
 					<p id="restore-body" class="mt-1.5 text-sm leading-5 text-pretty text-muted-foreground">
 						Your selection of {selected}
-						{selected === 1 ? 'source' : 'sources'} is replaced by the curated default set.
+						{selected === 1 ? 'source' : 'sources'} is replaced by the default set of
+						{defaults.length}.
 					</p>
 					<div class="mt-4 flex justify-end gap-2">
 						<button
