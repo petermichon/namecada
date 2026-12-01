@@ -403,6 +403,74 @@ describe('check', () => {
 		lookup.goHome();
 	});
 
+	it('folds a new selection into the report without scanning', () => {
+		const scanned = vi.fn();
+		const lookup = new Lookup({ stream: scanned });
+		lookup.lastLabel = 'acema';
+		lookup.rows = [
+			{
+				id: 'github',
+				platform: 'github',
+				platformName: 'GitHub',
+				name: 'acema',
+				url: 'https://github.com/acema',
+				status: 'taken',
+				paid: false
+			}
+		];
+		lookup.sources = [
+			{ id: 'github', platformName: 'GitHub', url: 'https://github.com/acema' },
+			{ id: 'twitch', platformName: 'Twitch', url: 'https://twitch.tv/acema' }
+		];
+		lookup.selection = ['github'];
+
+		lookup.toggleSource('twitch');
+		lookup.applySelection();
+
+		expect(scanned).not.toHaveBeenCalled();
+		expect(lookup.rows.map((r) => [r.id, r.status, r.url])).toEqual([
+			['github', 'taken', 'https://github.com/acema'],
+			['twitch', 'unsupported', 'https://twitch.tv/acema']
+		]);
+		// Only the row the user just added is waiting for a run.
+		expect(lookup.staleCount).toBe(1);
+	});
+
+	it('drops the rows of sources that were removed', () => {
+		const lookup = new Lookup({ stream: vi.fn() });
+		lookup.lastLabel = 'acema';
+		lookup.sources = [
+			{ id: 'github', platformName: 'GitHub' },
+			{ id: 'twitch', platformName: 'Twitch' }
+		];
+		lookup.rows = [
+			{
+				id: 'github',
+				platform: 'github',
+				platformName: 'GitHub',
+				name: 'acema',
+				url: 'https://github.com/acema',
+				status: 'taken',
+				paid: false
+			},
+			{
+				id: 'twitch',
+				platform: 'twitch',
+				platformName: 'Twitch',
+				name: 'acema',
+				url: 'https://twitch.tv/acema',
+				status: 'available',
+				paid: false
+			}
+		];
+		lookup.selection = ['github', 'twitch'];
+
+		lookup.toggleSource('github');
+		lookup.applySelection();
+
+		expect(lookup.rows.map((r) => [r.id, r.status])).toEqual([['twitch', 'available']]);
+	});
+
 	it('streams from an injected client, independent of HTTP', async () => {
 		const lines = [
 			manifest([{ id: 'npm', platformName: 'npm', url: 'https://npmjs.com/acema' }]),

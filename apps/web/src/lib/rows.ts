@@ -27,6 +27,9 @@ export interface Row {
 	status: Status | 'pending' | 'unsupported';
 	detail?: string;
 	paid: boolean;
+	// stale marks a row the user just selected and that has not been scanned
+	// since; it reads as "not checked" but the reason is the missing run.
+	stale?: boolean;
 }
 
 export type FilterStatus = Status | 'unsupported';

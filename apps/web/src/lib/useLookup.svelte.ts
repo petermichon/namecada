@@ -142,12 +142,38 @@ export class Lookup {
 		saveSelection(ids);
 	}
 
-	// applySelection runs the deferred re-check after the picker closes.
+	// applySelection folds the new selection into the report after the picker
+	// closes. It deliberately does not scan: a search starts from the button, so
+	// sources the user just added appear as "not checked" until they ask again.
 	applySelection = (): void => {
 		if (!this.#dirty) return;
 		this.#dirty = false;
-		if (this.lastLabel) this.check({ sync: false });
+		this.#syncRows();
 	};
+
+	// syncRows keeps every verdict the report already has for a still-selected
+	// source, drops the rest, and adds the newly selected ones as unchecked.
+	#syncRows(): void {
+		if (!this.lastLabel) return;
+		const selected = new SvelteSet(this.selection ?? []);
+		const kept = this.rows.filter((row) => selected.has(row.id));
+		const known = new SvelteSet(kept.map((row) => row.id));
+
+		const added: Row[] = this.sources
+			.filter((source) => selected.has(source.id) && !known.has(source.id))
+			.map((source) => ({
+				id: source.id,
+				platform: source.id,
+				platformName: source.platformName,
+				name: this.lastLabel ?? '',
+				url: source.url ?? '',
+				status: 'unsupported' as const,
+				paid: source.paid ?? false,
+				stale: true
+			}));
+
+		this.rows = [...kept, ...added];
+	}
 
 	toggleSource = (id: string): void => {
 		const current = this.selection ?? [];
@@ -271,7 +297,8 @@ export class Lookup {
 				id: source.id,
 				platformName: source.platformName,
 				host: hostOf(source.url),
-				paid: source.paid
+				paid: source.paid,
+				url: source.url
 			}));
 			const known = new SvelteSet(this.sources.map((source) => source.id));
 			if (this.selection === null) {
@@ -375,6 +402,10 @@ export class Lookup {
 	);
 
 	visibleCounts = $derived(tally(this.visibleRows));
+
+	// staleCount is how many selected sources have not been scanned since they
+	// were added, so the report can offer the run they need.
+	staleCount = $derived(this.rows.filter((row) => row.stale).length);
 
 	announcement = $derived(announce(this.visibleRows, this.filter, this.searching));
 }

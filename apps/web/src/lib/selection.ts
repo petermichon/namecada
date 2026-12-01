@@ -13,6 +13,9 @@ export type SourceChoice = {
 	// paid marks a source whose registration costs money, so the picker can say
 	// so before the scan does.
 	paid?: boolean;
+	// url is the source's public page for the current label, which is what a
+	// newly selected row shows before it has been checked.
+	url?: string;
 };
 
 /** hostOf returns the hostname of a public page, or undefined without a URL. */

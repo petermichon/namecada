@@ -210,6 +210,21 @@
 
 			{#if !lookup.failure && (lookup.rows.length || !lookup.searching)}
 				<div class="mt-8" aria-busy={lookup.searching}>
+					{#if lookup.staleCount > 0 && !lookup.searching}
+						<div
+							role="status"
+							class="mb-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm"
+						>
+							<p class="min-w-0 text-muted-foreground">
+								{lookup.staleCount}
+								{lookup.staleCount === 1 ? 'source' : 'sources'} not checked yet.
+							</p>
+							<Button variant="outline" size="sm" class="rounded-lg" onclick={() => lookup.check()}>
+								Check now
+							</Button>
+						</div>
+					{/if}
+
 					{#if !lookup.searching && lookup.sourcesSelected === 0}
 						<div class="rounded-lg border border-dashed border-border px-4 py-14 text-center">
 							<p class="text-sm font-medium">No sources selected.</p>
