@@ -18,6 +18,7 @@ as it lands. Input is taken as-is: a source that cannot hold the name reports
   build.
 - [Distribution](docs/distribution.md): tagged releases, the signing key and the
   store listings.
+- [TODO](docs/todo.md): agreed changes that are not made yet.
 
 ## Development
 
