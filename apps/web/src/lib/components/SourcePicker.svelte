@@ -203,7 +203,7 @@
 						bind:value={query}
 						bind:ref={field}
 						type="search"
-						class="h-10 appearance-none rounded-lg pr-11 [&::-webkit-search-cancel-button]:appearance-none"
+						class="h-10 appearance-none rounded-lg pr-11 focus-visible:border-foreground/25 focus-visible:ring-0 [&::-webkit-search-cancel-button]:appearance-none"
 						placeholder="Filter sources"
 						aria-label="Filter sources"
 						spellcheck="false"
