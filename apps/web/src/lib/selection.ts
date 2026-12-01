@@ -10,6 +10,9 @@ export type SourceChoice = {
 	// host is the public page's hostname, so the search finds "npmjs" or
 	// "crates.io" rather than only the id someone has to guess.
 	host?: string;
+	// paid marks a source whose registration costs money, so the picker can say
+	// so before the scan does.
+	paid?: boolean;
 };
 
 /** hostOf returns the hostname of a public page, or undefined without a URL. */

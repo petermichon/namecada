@@ -1,10 +1,11 @@
 <script lang="ts">
 	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+	import DollarSignIcon from '@lucide/svelte/icons/dollar-sign';
 	import ListChecksIcon from '@lucide/svelte/icons/list-checks';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import type { SourceChoice } from '$lib/selection';
-	import { filterSources } from '$lib/source-search';
+	import { filterSources, orderSources } from '$lib/source-search';
 
 	export type PickerSource = SourceChoice;
 
@@ -30,9 +31,17 @@
 
 	let open = $state(false);
 	let query = $state('');
-	let onlySelected = $state(false);
+	// pinned is the selection as it was when the panel opened. Ticked rows float
+	// to the top from that snapshot, so a tap never moves the row under the
+	// finger; the order catches up the next time the panel opens.
+	let pinned = $state<ReadonlySet<string>>(new Set());
 	let allBox = $state<HTMLInputElement | null>(null);
 	let field = $state<HTMLElement | null>(null);
+	// The selection a restore would replace, kept only while the confirmation is
+	// open so the panel can name what is at stake.
+	let confirming = $state(false);
+	let cancelButton = $state<HTMLButtonElement | null>(null);
+	let restoreButton = $state<HTMLButtonElement | null>(null);
 	// The list can hold every source, so only the rows near the viewport are
 	// rendered: a bulk toggle then touches a screenful of inputs, not 500.
 	const ROW = 32;
@@ -41,7 +50,7 @@
 	let scrollTop = $state(0);
 	let viewport = $state(0);
 
-	const filtered = $derived(filterSources(sources, { query, onlySelected, selectedIds }));
+	const filtered = $derived(orderSources(filterSources(sources, query), pinned));
 
 	// searching is true once the query narrows the list, which changes what the
 	// header line reports and whether the clear button is offered.
@@ -61,9 +70,40 @@
 	function close() {
 		open = false;
 		query = '';
-		onlySelected = false;
+		confirming = false;
 		onclose();
 	}
+
+	// Opening snapshots the selection, which is what decides the order for the
+	// whole session in the panel.
+	function openPanel() {
+		pinned = new Set(selectedIds);
+		confirming = false;
+		open = true;
+	}
+
+	// The restore replaces the whole selection, so it asks first. Focus lands on
+	// Cancel: the safe answer is the one under the thumb that opened the panel.
+	function askRestore() {
+		confirming = true;
+	}
+
+	// Closing the panel unmounts the button that had focus, so focus goes back
+	// to the control that opened it rather than to the page.
+	function cancelRestore() {
+		confirming = false;
+		restoreButton?.focus();
+	}
+
+	function restoreDefaults() {
+		confirming = false;
+		onreset();
+		restoreButton?.focus();
+	}
+
+	$effect(() => {
+		if (confirming) cancelButton?.focus();
+	});
 
 	// A new query restarts the list at the top, so the window never points past
 	// the matches.
@@ -78,13 +118,6 @@
 		query = '';
 		resetScroll();
 		field?.focus();
-	}
-
-	// The selected-only view is a projection of the same list, so the window
-	// restarts rather than pointing past a shorter set.
-	function toggleSelected() {
-		onlySelected = !onlySelected;
-		resetScroll();
 	}
 
 	// The dialog overlays the page but does not remove it from the scroll chain.
@@ -113,9 +146,10 @@
 <svelte:window
 	onkeydown={(event) => {
 		if (!open || event.key !== 'Escape') return;
-		// Escape empties the query before it closes the panel, so a desktop user
-		// does not lose a filter they were still working with.
-		if (searching) clearQuery();
+		// Escape backs out of the confirmation first, then empties the query, and
+		// only then closes the panel.
+		if (confirming) cancelRestore();
+		else if (searching) clearQuery();
 		else close();
 	}}
 />
@@ -125,7 +159,7 @@
 	aria-haspopup="dialog"
 	aria-expanded={open}
 	aria-label="Choose sources, {selected} of {sources.length} selected"
-	onclick={() => (open = true)}
+	onclick={openPanel}
 	title="Choose sources"
 	class="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 >
@@ -220,22 +254,14 @@
 						{searching ? `${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'}` : ''}
 					</span>
 					<button
+						bind:this={restoreButton}
 						type="button"
-						aria-pressed={onlySelected}
-						onclick={toggleSelected}
-						title="Show only the selected sources"
-						class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-transparent px-2 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-border aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs"
-					>
-						<span>Selected</span>
-						<span class="min-w-[2ch] text-right font-semibold tabular-nums">{selected}</span>
-					</button>
-					<button
-						type="button"
-						onclick={onreset}
+						onclick={askRestore}
+						aria-haspopup="dialog"
 						title="Restore the default source selection"
-						class="-mr-2 inline-flex min-h-9 shrink-0 items-center rounded-md px-2 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+						class="-mr-2.5 inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-muted"
 					>
-						Defaults
+						Restore defaults
 					</button>
 				</div>
 
@@ -259,17 +285,17 @@
 										onchange={() => ontoggle(source.id)}
 									/>
 									<span class="truncate">{source.platformName}</span>
+									{#if source.paid}
+										<span class="flex shrink-0 items-center text-warning" aria-hidden="true">
+											<DollarSignIcon class="size-3.5" />
+										</span>
+									{/if}
 								</label>
 							</li>
 						{:else}
 							<li class="px-2 py-6 text-center text-sm text-muted-foreground">
-								{#if searching}
-									<p>No sources match “{query}”.</p>
-									<p class="mt-1">Try a name, an id, or a site.</p>
-								{:else if onlySelected}
-									<p>Nothing is selected yet.</p>
-									<p class="mt-1">Untick “Selected” to see all {sources.length}.</p>
-								{/if}
+								<p>No sources match “{query}”.</p>
+								<p class="mt-1">Try a name, an id, or a site.</p>
 							</li>
 						{/each}
 					</ul>
@@ -277,5 +303,47 @@
 				</div>
 			</div>
 		</div>
+
+		{#if confirming}
+			<div class="fixed inset-0 z-[60] flex items-center justify-center p-4">
+				<button
+					type="button"
+					class="absolute inset-0 touch-none bg-background/80"
+					aria-label="Cancel"
+					onclick={cancelRestore}
+				></button>
+
+				<div
+					role="alertdialog"
+					aria-modal="true"
+					aria-labelledby="restore-title"
+					aria-describedby="restore-body"
+					class="relative z-10 w-full max-w-sm rounded-xl border border-border bg-card p-4 shadow-lg"
+				>
+					<h2 id="restore-title" class="text-base font-semibold">Restore the default sources?</h2>
+					<p id="restore-body" class="mt-1.5 text-sm leading-5 text-pretty text-muted-foreground">
+						Your selection of {selected}
+						{selected === 1 ? 'source' : 'sources'} is replaced by the curated default set.
+					</p>
+					<div class="mt-4 flex justify-end gap-2">
+						<button
+							bind:this={cancelButton}
+							type="button"
+							onclick={cancelRestore}
+							class="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-muted"
+						>
+							Cancel
+						</button>
+						<button
+							type="button"
+							onclick={restoreDefaults}
+							class="inline-flex min-h-10 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:bg-primary/70"
+						>
+							Restore
+						</button>
+					</div>
+				</div>
+			</div>
+		{/if}
 	</div>
 {/if}

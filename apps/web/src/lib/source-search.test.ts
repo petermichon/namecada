@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterSources, matchesSource } from './source-search';
+import { filterSources, matchesSource, orderSources } from './source-search';
 import type { SourceChoice } from './selection';
 
 const GITHUB: SourceChoice = { id: 'github', platformName: 'GitHub', host: 'github.com' };
@@ -38,36 +38,50 @@ describe('matchesSource', () => {
 describe('filterSources', () => {
 	const ALL = [GITHUB, NPM, GITLAB, CRATES];
 
-	it('keeps the list in registry order rather than regrouping it', () => {
-		const picked = new Set(['crates']);
-
-		expect(
-			filterSources(ALL, { query: '', onlySelected: false, selectedIds: picked }).map((s) => s.id)
-		).toEqual(['github', 'npm', 'gitlab', 'crates']);
+	it('keeps the list in registry order', () => {
+		expect(filterSources(ALL, '').map((s) => s.id)).toEqual(['github', 'npm', 'gitlab', 'crates']);
 	});
 
-	it('shows only the selected rows when the view is on', () => {
-		const picked = new Set(['crates', 'github']);
+	it('narrows to the query', () => {
+		expect(filterSources(ALL, 'git').map((s) => s.id)).toEqual(['github', 'gitlab']);
+		expect(filterSources(ALL, 'npmjs').map((s) => s.id)).toEqual(['npm']);
+		expect(filterSources(ALL, 'rails')).toEqual([]);
+	});
+});
 
-		expect(
-			filterSources(ALL, { query: '', onlySelected: true, selectedIds: picked }).map((s) => s.id)
-		).toEqual(['github', 'crates']);
+describe('orderSources', () => {
+	const ALL = [GITHUB, NPM, GITLAB, CRATES];
+
+	it('floats the ticked rows, keeping registry order on both sides', () => {
+		expect(orderSources(ALL, new Set(['crates'])).map((s) => s.id)).toEqual([
+			'crates',
+			'github',
+			'npm',
+			'gitlab'
+		]);
+		expect(orderSources(ALL, new Set(['npm', 'crates'])).map((s) => s.id)).toEqual([
+			'npm',
+			'crates',
+			'github',
+			'gitlab'
+		]);
 	});
 
-	it('combines the selected view with the query', () => {
-		const picked = new Set(['github', 'gitlab']);
-
-		expect(
-			filterSources(ALL, { query: 'git', onlySelected: true, selectedIds: picked }).map((s) => s.id)
-		).toEqual(['github', 'gitlab']);
-		expect(filterSources(ALL, { query: 'npm', onlySelected: true, selectedIds: picked })).toEqual(
-			[]
-		);
+	it('leaves the list alone when the snapshot is empty', () => {
+		expect(orderSources(ALL, new Set()).map((s) => s.id)).toEqual([
+			'github',
+			'npm',
+			'gitlab',
+			'crates'
+		]);
 	});
 
-	it('returns nothing when the selected view has no selection', () => {
-		expect(filterSources(ALL, { query: '', onlySelected: true, selectedIds: new Set() })).toEqual(
-			[]
-		);
+	it('ignores ids the list does not carry', () => {
+		expect(orderSources(ALL, new Set(['rails', 'gitlab'])).map((s) => s.id)).toEqual([
+			'gitlab',
+			'github',
+			'npm',
+			'crates'
+		]);
 	});
 });

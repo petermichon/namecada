@@ -270,7 +270,8 @@ export class Lookup {
 			this.sources = event.sources.map((source) => ({
 				id: source.id,
 				platformName: source.platformName,
-				host: hostOf(source.url)
+				host: hostOf(source.url),
+				paid: source.paid
 			}));
 			const known = new SvelteSet(this.sources.map((source) => source.id));
 			if (this.selection === null) {

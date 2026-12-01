@@ -26,23 +26,20 @@ export function matchesSource(source: SourceChoice, query: string): boolean {
 	return fields.some((field) => compact(field).includes(squashed));
 }
 
-/** SourceFilter is the picker's state: a query, a selected-only view, and the
- * ids currently ticked. */
-export type SourceFilter = {
-	query: string;
-	onlySelected: boolean;
-	selectedIds: ReadonlySet<string>;
-};
+/**
+ * filterSources narrows the list to the query. Order is left alone here; the
+ * picker decides where the ticked rows go.
+ */
+export function filterSources(sources: SourceChoice[], query: string): SourceChoice[] {
+	return sources.filter((source) => matchesSource(source, query));
+}
 
 /**
- * filterSources narrows the source list to what the picker shows. The
- * selected-only view is a projection, not a reordering, so ticking a row never
- * moves another one under the user's finger.
+ * orderSources floats the sources that were already ticked when the panel
+ * opened, keeping the registry order inside each block. It is deliberately a
+ * snapshot rather than a live read of the selection: sorting on every tick
+ * would move the row out from under the finger that just tapped it.
  */
-export function filterSources(sources: SourceChoice[], filter: SourceFilter): SourceChoice[] {
-	return sources.filter(
-		(source) =>
-			(!filter.onlySelected || filter.selectedIds.has(source.id)) &&
-			matchesSource(source, filter.query)
-	);
+export function orderSources(sources: SourceChoice[], pinned: ReadonlySet<string>): SourceChoice[] {
+	return sources.toSorted((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
 }
