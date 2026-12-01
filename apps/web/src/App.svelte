@@ -195,20 +195,9 @@
 
 			{#if lookup.rows.length}
 				<section class="mt-4 flex flex-col gap-4 sm:mt-2 sm:gap-5">
-					<div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-						<div class="w-full min-w-0 space-y-1.5 sm:w-auto">
-							<h1 class="text-3xl font-semibold tracking-[-0.03em] break-all sm:text-4xl">
-								{lookup.lastLabel}
-							</h1>
-						</div>
-
-						<div
-							class="flex max-w-sm items-start gap-1.5 text-sm leading-5 text-pretty text-muted-foreground"
-						>
-							<InfoIcon class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-							<p>Availability doesn’t guarantee you can register the name.</p>
-						</div>
-					</div>
+					<h1 class="text-3xl font-semibold tracking-[-0.03em] break-all sm:text-4xl">
+						{lookup.lastLabel}
+					</h1>
 
 					<StatusFilter
 						bind:filter={lookup.filter}
@@ -246,6 +235,12 @@
 								<ResultRow {row} />
 							{/each}
 						</ul>
+						<p
+							class="mt-6 flex items-start gap-1.5 px-2 text-sm leading-5 text-pretty text-muted-foreground"
+						>
+							<InfoIcon class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+							<span>Availability doesn’t guarantee you can register the name.</span>
+						</p>
 					{/if}
 				</div>
 			{/if}
