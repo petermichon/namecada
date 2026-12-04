@@ -48,7 +48,7 @@ builds a universal APK plus one APK per ABI, signs each with the keystore, and
 attaches them to the release with SHA-256 sums.
 
 Obtainium then needs nothing from us: point it at
-`https://github.com/petermichon/namecada` and it reads the release assets on
+`https://github.com/pxmr/namecada` and it reads the release assets on
 every check. Add Obtainium's own repository
 (`https://github.com/ImranR98/Obtainium`) the same way so the updater updates
 itself. The universal APK is the safe default; the per-ABI files exist
@@ -112,10 +112,10 @@ Categories:
 # F-Droid wants one SPDX identifier; the code is dual MIT OR Apache-2.0, so the
 # recipe names the permissive half a recipient would pick anyway.
 License: MIT
-SourceCode: https://github.com/petermichon/namecada
-IssueTracker: https://github.com/petermichon/namecada/issues
+SourceCode: https://github.com/pxmr/namecada
+IssueTracker: https://github.com/pxmr/namecada/issues
 RepoType: git
-Repo: https://github.com/petermichon/namecada
+Repo: https://github.com/pxmr/namecada
 
 Builds:
   - versionName: 0.1.0

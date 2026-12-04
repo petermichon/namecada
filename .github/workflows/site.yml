@@ -31,5 +31,5 @@ jobs:
           context: apps/site
           push: true
           tags: |
-            ghcr.io/petermichon/namecada-site:latest
-            ghcr.io/petermichon/namecada-site:sha-${{ github.sha }}
+            ghcr.io/pxmr/namecada-site:latest
+            ghcr.io/pxmr/namecada-site:sha-${{ github.sha }}

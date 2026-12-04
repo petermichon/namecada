@@ -13,12 +13,3 @@ a paragraph belongs in the issue tracker.
   keeps the dot. `groupOf` and `byName` in
   `apps/web/src/lib/source-search.ts` hold the current three-group rule, and
   `source-search.test.ts` pins it.
-
-## GitHub rename
-
-- **Update the owner references.** Replace the GHCR namespace in
-  `.github/workflows/site.yml:34-35`, `apps/site/compose.yaml:8,15`,
-  `apps/site/Dockerfile:4` and `docs/android.md:188`, and the public repo links
-  in `apps/site/index.html:71,74,113-115`, `docs/distribution.md:51,115-118` and
-  `package.json:6`. Leave `fixtures/` untouched — it is captured third-party
-  data. Update the `origin` remote.

@@ -1,18 +1,18 @@
 # namecada.com — static download page.
 #
 # Deployed on the edge host as its own stack (see ~/git/edge, "Adding an app"):
-#   git clone https://github.com/petermichon/namecada.git /srv/namecada
+#   git clone https://github.com/pxmr/namecada.git /srv/namecada
 #   cd /srv/namecada/apps/site && docker compose --profile deploy up -d
 #
 # The service name is what Caddy proxies to, so it must stay `namecada`.
-# Images are immutable: CI publishes ghcr.io/petermichon/namecada-site, and the
+# Images are immutable: CI publishes ghcr.io/pxmr/namecada-site, and the
 # `deploy` profile runs freshdock, which pulls a new image and recreates the
 # service once its healthcheck passes — no inbound access, no SSH credentials.
 name: namecada
 
 services:
   namecada:
-    image: ghcr.io/petermichon/namecada-site:latest
+    image: ghcr.io/pxmr/namecada-site:latest
     restart: unless-stopped
     networks:
       - edge

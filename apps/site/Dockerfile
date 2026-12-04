@@ -1,7 +1,7 @@
 # Static download page. No application code: Vite hashes the stylesheet, and the
 # image ships only the built `dist/`.
 #
-# Built and pushed to ghcr.io/petermichon/namecada-site by
+# Built and pushed to ghcr.io/pxmr/namecada-site by
 # .github/workflows/site.yml; deployed from site/compose.yaml.
 FROM node:26-alpine AS build
 WORKDIR /site
