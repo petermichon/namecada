@@ -106,6 +106,7 @@ verdict.
 | Cloudflare Pages | `{name}.pages.dev` (DNS, no wildcard)                    | resolves taken / NXDOMAIN free |
 | Fly.io    | `{name}.fly.dev` (DNS, no wildcard)                            | resolves taken / NXDOMAIN free |
 | ddns.net  | `{name}.ddns.net` (DNS, no wildcard)                           | resolves taken / NXDOMAIN free |
+| Dynu      | `{name}.ddnsfree.com` (DNS, no wildcard)                       | resolves taken / NXDOMAIN free |
 | ddnsgeek.com | `{name}.ddnsgeek.com` (DNS, no wildcard)                    | resolves taken / NXDOMAIN free |
 | hopto.org | `{name}.hopto.org` (DNS, no wildcard)                          | resolves taken / NXDOMAIN free |
 | myftp.org | `{name}.myftp.org` (DNS, no wildcard)                          | resolves taken / NXDOMAIN free |
@@ -517,11 +518,11 @@ social source is **free** to register. Each source carries a `paid` flag; the
 report marks paid rows and otherwise renders one alphabetical list.
 
 The free-subdomain sources (eu.org, DuckDNS, No-IP, dynv6, noted.lol,
-is-a-good.dev, Cloudflare Pages, Fly.io, ddns.net, ddnsgeek.com, hopto.org, myftp.org,
-zapto.org) have no wildcard DNS, so they resolve `{name}.{host}` and treat a
-successful answer as taken and an NXDOMAIN as free. Because that is a DNS
-lookup, the label is sent to the resolver — the same privacy exposure as
-looking the name up directly.
+is-a-good.dev, Cloudflare Pages, Fly.io, ddns.net, Dynu, ddnsgeek.com,
+hopto.org, myftp.org, zapto.org) have no wildcard DNS, so they resolve
+`{name}.{host}` and treat a successful answer as taken and an NXDOMAIN as free.
+Because that is a DNS lookup, the label is sent to the resolver — the same
+privacy exposure as looking the name up directly.
 
 GitHub users and organizations share a single namespace, so one signup check
 covers both.

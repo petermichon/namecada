@@ -206,6 +206,7 @@ nothing, and a source that answers the same for every name is out either way.
 - [x] Whop — ✅ — `whop.com/{name}` (keyless community page: 200 taken / 404 free; status-only, HTML Accept; `whop.com/{name}` 308s to the trailing-slash form, followed)
 - [x] Write.as — ✅ — `write.as/{name}` (keyless blog: 200 taken / 404 free; status-only, HTML Accept; a claimed blog 301s to the trailing-slash form, followed)
 - [x] ddns.net — ✅ — `{name}.ddns.net` (wildcard-free DNS: resolves taken / NXDOMAIN free; registering one needs a provider account, the check is keyless)
+- [x] Dynu — ✅ — `{name}.ddnsfree.com` (wildcard-free DNS: resolves taken / NXDOMAIN free; one of Dynu's 12 free shared third-level domains — `dynu.net` itself is corporate-only; the sign-up form caps the host label at 50 characters, `maxlength="50"` on the Host field at `dynu.com/ControlPanel/AddDDNS`; registering one needs a Dynu account, the check is keyless)
 - [x] ddnsgeek.com — ✅ — `{name}.ddnsgeek.com` (wildcard-free DNS: resolves taken / NXDOMAIN free; registering one needs a provider account, the check is keyless)
 - [x] hopto.org — ✅ — `{name}.hopto.org` (wildcard-free DNS: resolves taken / NXDOMAIN free; registering one needs a provider account, the check is keyless)
 - [x] myftp.org — ✅ — `{name}.myftp.org` (wildcard-free DNS: resolves taken / NXDOMAIN free; registering one needs a provider account, the check is keyless)
@@ -750,9 +751,21 @@ and 243 that answer 404 for every label.
 - [ ] HelloWork — 🔌 — job board; no public username namespace/API
 - [ ] Upwork — 🔌 — freelancer pages are generated ids, not a claimable handle
 - [ ] Polywork — 🕸 — re-checked server-side (2026-11): the host no longer answers (connection failure), so it is not viable
-- [ ] freedns.afraid.org — 🔌 — ruled out: FreeDNS hostnames live under shared
-  domains (`{name}.{shared-domain}`), not `{name}.freedns.afraid.org`, so a
-  single-label probe never names a claimable host.
+- [ ] freedns.afraid.org — 🔌 — ruled out: FreeDNS hostnames live under one of
+  its 20,753 shared domains (`{name}.{shared-domain}`), not
+  `{name}.freedns.afraid.org`, and `afraid.org` itself is not a shared domain,
+  so a single-label probe never names a claimable host. Adding one shared
+  domain (e.g. `{name}.mooo.com`) would answer for that domain only, not for
+  FreeDNS.
+- [ ] dedyn.io — 🔌 — currently ruled out: direct children of `dedyn.io` would
+  fit the DNS shape (one user-chosen label per account, no wildcard, NXDOMAIN
+  free), but dedyn.io registration is suspended until further notice (checked
+  2026-12), so a free name cannot be claimed; re-check when signup returns.
+- [ ] nip.io / sslip.io — 🔌 — ruled out: synthetic wildcard DNS where the label
+  encodes an IP. `1-2-3-4.nip.io` answers `A 1.2.3.4` for a name nobody owns,
+  and `foo.nip.io` is NOERROR/NODATA, so the DNS adapter would report both a
+  false "taken" and a false "available"; there is no account or claim behind
+  any label.
 - [ ] js.org — 🕸 — `{name}.js.org` subdomains are unique and claimed (a pull
   request to the site repo), but the zone is wildcard DNS and every host answers
   200/302 for both real and fake names, so neither DNS nor HTTP status isolates a
@@ -768,6 +781,9 @@ and 243 that answer 404 for every label.
   generated subdomain per session, so the name never resolves.
 - [ ] trycloudflare.com — 🔌 — ruled out: ephemeral — Quick Tunnels get a random
   generated host per session; the name never resolves to a claimable namespace.
+  Named tunnels are just as unsuitable: they get a generated
+  `<uuid>.cfargotunnel.com`, and public hostnames attach to a domain the user
+  already owns.
 - [ ] Notion — 🕸 — `{name}.notion.site` — keyless pass: 200 for both a real and a
   fake page, so no status signal; deferred, not ported
 - [ ] Imgur — 🕸 — `imgur.com/user/{name}` — keyless pass: an always-200 SPA shell
