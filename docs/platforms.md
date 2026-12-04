@@ -452,7 +452,7 @@ shipped `namecada/1.0` client and no redirect following.
 - [x] Ko-fi — ✅ — `ko-fi.com/%s` (keyless namespace: 200 taken / 404 free; status-only, HTML Accept; creator tip jar; /ko-fi itself is not a user (404), so probe real creator handles)
 - [x] Kompasiana — ✅ — `www.kompasiana.com/%s` (keyless namespace: 200 taken / 404 free; status-only, HTML Accept; Indonesia's largest citizen-blogging platform (Kompas Gramedia))
 - [x] Qiita — ✅ — `qiita.com/%s` (keyless namespace: 200 taken / 404 free; status-only, HTML Accept; organisations (e.g. increments) 404 here; users 404 cleanly)
-- [x] Scratch — ✅ — `api.scratch.mit.edu/users/%s` (keyless public API: 200 taken / 404 free, JSON. Same rule as the profile page, but a limiter answers with an explicit 429 here instead of a 200 that would read as taken; MIT kids' coding community)
+- [x] Scratch — ✅ — `api.scratch.mit.edu/users/%s` (keyless public API: 200 taken / 404 free, JSON. Same rule as the profile page, but that page also answers a Fastly "Access Denied / Security Check" wall to VPN, proxy and anonymized networks — mobile carriers included — and a limiter's 200 would read as taken; the API is CloudFront-served JSON and surfaces limits as a 429 that stays unknown; MIT kids' coding community)
 - [x] TabNews — ✅ — `www.tabnews.com.br/%s` (keyless namespace: 200 taken / 404 free; status-only, HTML Accept; Brazilian HN-style community founded by Filipe Deschamps)
 - [x] Tapas — ✅ — `tapas.io/%s` (keyless namespace: 200 taken / 404 free; status-only, HTML Accept; webcomic/webnovel platform; /notion is 404 so names are real profiles)
 
