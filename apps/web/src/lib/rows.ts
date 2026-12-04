@@ -32,7 +32,10 @@ export interface Row {
 	stale?: boolean;
 }
 
-export type FilterStatus = Status | 'unsupported';
+// FilterStatus is what the chips offer. `invalid` is not one of them: the
+// source cannot hold the name, so the answer to "can I register it" is still
+// no, and the row shows the reason inline instead.
+export type FilterStatus = 'available' | 'taken' | 'unknown' | 'unsupported';
 
 // A filter is the set of statuses to keep. An empty set means no selection,
 // which shows every row (the default), so `available + not checked` unions
@@ -43,7 +46,6 @@ export type Counts = {
 	available: number;
 	taken: number;
 	unknown: number;
-	invalid: number;
 	unsupported: number;
 };
 
@@ -56,10 +58,10 @@ export function validate(input: string): string | null {
 
 // The default view is every verdict the report can carry, including sources we
 // could not check: the list only holds what the user selected, so hiding an
-// uncheckable row would silently drop a source they asked for. `invalid` stays
-// opt-in because it describes the name, not the source.
+// uncheckable row would silently drop a source they asked for. An invalid name
+// folds into `taken` (see matchesStatus): it is a "no" too, and the row carries
+// its reason instead of a status of its own.
 export const DEFAULT_FILTER: Filter = ['available', 'taken', 'unknown', 'unsupported'];
-export const ALL_STATUSES: Filter = [...DEFAULT_FILTER, 'invalid'];
 
 // Order rows alphabetically by their display name, independent of status, so
 // the list stays stable as results stream in. Ties break on the provider URL so
@@ -75,17 +77,21 @@ export function byPlatformName(a: Row, b: Row): number {
 
 export function matchesStatus(row: Row, filter: Filter): boolean {
 	if (filter.length === 0) return false;
+	// A name the source cannot hold is unavailable, not a status of its own.
+	if (row.status === 'invalid') return filter.includes('taken');
 	if (filter.includes(row.status as FilterStatus)) return true;
 	// Pending rows stay visible while a verdict is selected, but not when the
 	// only thing asked for is the not-checked rows.
 	return row.status === 'pending' && filter.some((status) => status !== 'unsupported');
 }
 
-// tally counts the verdicts; pending rows are not a verdict.
+// tally counts the verdicts; pending rows are not a verdict, and invalid names
+// count as unavailable because that is the user-facing answer.
 export function tally(rows: Row[]): Counts {
-	const counts: Counts = { available: 0, taken: 0, unknown: 0, invalid: 0, unsupported: 0 };
+	const counts: Counts = { available: 0, taken: 0, unknown: 0, unsupported: 0 };
 	for (const row of rows) {
-		if (row.status !== 'pending') counts[row.status]++;
+		if (row.status === 'pending') continue;
+		counts[row.status === 'invalid' ? 'taken' : row.status]++;
 	}
 	return counts;
 }
@@ -108,7 +114,6 @@ export function announce(visible: Row[], filter: Filter, searching: boolean): st
 	if (filter.length === 0) return 'No statuses selected.';
 	const counts = tally(visible);
 	const summary = `${counts.available} available, ${counts.taken} unavailable, ${counts.unknown} unknown`;
-	const invalid = counts.invalid ? `, ${counts.invalid} invalid` : '';
 	const notChecked = counts.unsupported ? `, ${counts.unsupported} not checked` : '';
-	return `${visible.length} shown. ${summary}${invalid}${notChecked}`;
+	return `${visible.length} shown. ${summary}${notChecked}`;
 }

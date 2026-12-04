@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseEvent, type CheckClient } from './api';
-import { ALL_STATUSES, byPlatformName, DEFAULT_FILTER, type Row } from './rows';
+import { byPlatformName, DEFAULT_FILTER, type Row } from './rows';
 import { Lookup } from './useLookup.svelte';
 import type { Status } from './rows';
 
@@ -127,6 +127,13 @@ describe('visibleRows', () => {
 		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['Lemmy', 'PeerTube']);
 	});
 
+	it('shows an invalid name under unavailable', () => {
+		const lookup = new Lookup();
+		lookup.rows = [row('GitHub', 'invalid'), row('Lemmy', 'taken'), row('npm', 'available')];
+		lookup.filter = ['taken'];
+		expect(lookup.visibleRows.map((r) => r.platformName)).toEqual(['GitHub', 'Lemmy']);
+	});
+
 	it('shows nothing when no status is selected', () => {
 		const lookup = new Lookup();
 		lookup.rows = [row('GitHub', 'taken'), row('Lemmy', 'available'), row('TikTok', 'unsupported')];
@@ -190,7 +197,6 @@ describe('visibleRows', () => {
 			available: 0,
 			taken: 2,
 			unknown: 0,
-			invalid: 0,
 			unsupported: 0
 		});
 	});
@@ -211,8 +217,19 @@ describe('counts', () => {
 			available: 1,
 			taken: 1,
 			unknown: 1,
-			invalid: 0,
 			unsupported: 1
+		});
+	});
+
+	it('counts an invalid name as unavailable', () => {
+		const lookup = new Lookup();
+		lookup.rows = [row('GitHub', 'invalid'), row('Lemmy', 'taken')];
+
+		expect(lookup.counts).toEqual({
+			available: 0,
+			taken: 2,
+			unknown: 0,
+			unsupported: 0
 		});
 	});
 });
@@ -333,7 +350,6 @@ describe('check', () => {
 			available: 1,
 			taken: 1,
 			unknown: 0,
-			invalid: 0,
 			unsupported: 1
 		});
 	});
@@ -681,13 +697,13 @@ describe('blank input', () => {
 });
 
 describe('showAll', () => {
-	it('includes deferred sources', () => {
+	it('restores every status', () => {
 		const lookup = new Lookup();
 		lookup.filter = ['taken'];
 
 		lookup.showAll();
 
-		expect(lookup.filter).toEqual(ALL_STATUSES);
+		expect(lookup.filter).toEqual(DEFAULT_FILTER);
 	});
 });
 

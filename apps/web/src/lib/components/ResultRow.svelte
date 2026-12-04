@@ -1,5 +1,4 @@
 <script lang="ts">
-	import BanIcon from '@lucide/svelte/icons/ban';
 	import CheckCircle2Icon from '@lucide/svelte/icons/check-circle-2';
 	import CircleMinusIcon from '@lucide/svelte/icons/circle-minus';
 	import DollarSignIcon from '@lucide/svelte/icons/dollar-sign';
@@ -15,7 +14,9 @@
 		available: { text: 'available', cls: 'text-success', Icon: CheckCircle2Icon },
 		taken: { text: 'unavailable', cls: 'text-destructive', Icon: XCircleIcon },
 		unknown: { text: 'unknown', cls: 'text-warning', Icon: HelpCircleIcon },
-		invalid: { text: 'invalid', cls: 'text-muted-foreground', Icon: BanIcon },
+		// The source cannot hold the name, but the answer to "can I register it"
+		// is still no; the reason follows the URL instead of becoming a status.
+		invalid: { text: 'unavailable', cls: 'text-destructive', Icon: XCircleIcon },
 		unsupported: { text: 'not checked', cls: 'text-muted-foreground', Icon: CircleMinusIcon },
 		pending: { text: 'checking', cls: 'text-muted-foreground' }
 	};
@@ -25,6 +26,7 @@
 	const pending = $derived(row.status === 'pending');
 	const status = $derived(STATUS[row.status]);
 	const text = $derived(row.url.replace(/^https?:\/\//, ''));
+	const reason = $derived(row.status === 'invalid' ? (row.detail ?? '') : '');
 	// The URL is neutral: it says what was checked and is the way to check it,
 	// whichever way the verdict went.
 	const Icon = $derived(status.Icon);
@@ -53,12 +55,13 @@
 			{@render paidTag()}
 		</span>
 
-		<div
-			class="col-start-1 row-start-2 flex min-w-0 items-center gap-2 sm:col-start-2 sm:row-start-1"
-		>
+		<div class="col-start-1 row-start-2 flex min-w-0 flex-col sm:col-start-2 sm:row-start-1">
 			<span class="truncate text-sm text-muted-foreground">
 				{text}
 			</span>
+			{#if reason}
+				<span class="truncate text-xs text-muted-foreground/80">{reason}</span>
+			{/if}
 		</div>
 
 		<span

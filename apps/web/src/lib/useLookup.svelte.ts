@@ -13,7 +13,6 @@ import { toLabel } from './rows';
 import {
 	announce,
 	DEFAULT_FILTER,
-	ALL_STATUSES,
 	settlePending,
 	tally,
 	validate,
@@ -365,9 +364,9 @@ export class Lookup {
 		this.recent = clearStoredRecent();
 	};
 
-	// showAll widens the status filter to include deferred sources.
+	// showAll restores every status (and so every selected source) to the view.
 	showAll = (): void => {
-		this.filter = [...ALL_STATUSES];
+		this.filter = [...DEFAULT_FILTER];
 	};
 
 	// goHome returns to the landing state without a reload: it abandons any
@@ -394,11 +393,7 @@ export class Lookup {
 	counts = $derived(tally(this.rows));
 
 	statusTotal = $derived(
-		this.counts.available +
-			this.counts.taken +
-			this.counts.unknown +
-			this.counts.invalid +
-			this.counts.unsupported
+		this.counts.available + this.counts.taken + this.counts.unknown + this.counts.unsupported
 	);
 
 	visibleCounts = $derived(tally(this.visibleRows));

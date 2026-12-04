@@ -36,6 +36,14 @@ describe('ResultRow', () => {
 		expect(statusSlot(row('unknown'))).toContain('unknown');
 	});
 
+	it('reads an invalid name as unavailable and puts the reason under the URL', () => {
+		const html = statusSlot({ ...row('invalid'), detail: 'outside the length limit' });
+
+		expect(html).toContain('unavailable');
+		expect(html).not.toContain('>invalid<');
+		expect(html).toContain('outside the length limit');
+	});
+
 	it('keeps the row to the source, the URL and the verdict', () => {
 		const html = statusSlot({ ...row('unknown'), detail: 'rate limited' });
 
