@@ -59,6 +59,10 @@ pub(crate) static CUSTOM_SPECS: &[CustomSpec] = &[
         check: check_codeberg,
     },
     CustomSpec {
+        id: "scratch",
+        check: check_scratch,
+    },
+    CustomSpec {
         id: "wikipedia",
         check: check_wikipedia,
     },

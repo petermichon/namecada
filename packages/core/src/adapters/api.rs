@@ -173,6 +173,33 @@ pub(crate) fn check_roblox(
     }
 }
 
+pub(crate) fn check_scratch(
+    _: &Source,
+    transport: &dyn Transport,
+    label: &str,
+) -> Result<Outcome, Error> {
+    let url = format!("https://api.scratch.mit.edu/users/{label}");
+    let response = get(transport, &url, DEFAULT_ACCEPT)?;
+    let body = json_body(&response);
+    match response.status {
+        // An edge block or a changed payload can answer 200 with HTML, so only
+        // a parsed user object is a verdict.
+        200 => match body {
+            Some(value) if value.get("username").and_then(Value::as_str).is_some() => Ok(taken()),
+            _ => Ok(unknown()),
+        },
+        // 404 is the API's "no such user"; require its JSON error rather than
+        // trusting any 404 page.
+        404 => match body {
+            Some(value) if value.get("code").and_then(Value::as_str) == Some("NotFound") => {
+                Ok(available())
+            }
+            _ => Ok(unknown()),
+        },
+        _ => Ok(unknown_response(&response)),
+    }
+}
+
 pub(crate) fn check_codeberg(
     _: &Source,
     transport: &dyn Transport,
@@ -527,6 +554,50 @@ mod tests {
         assert_eq!(snap_outcome(200).status, Status::Taken);
         assert_eq!(snap_outcome(404).status, Status::Available);
         assert_eq!(snap_outcome(500).status, Status::Unknown);
+    }
+
+    fn scratch_outcome(status: u16, body: &str) -> Outcome {
+        let fixture: Fixture = serde_json::from_value(serde_json::json!({
+            "source": "scratch",
+            "platform": "scratch",
+            "label": "acema",
+            "name": "acema",
+            "url": "https://scratch.mit.edu/users/acema/",
+            "requests": [{
+                "method": "GET",
+                "url": "https://api.scratch.mit.edu/users/acema",
+                "response": { "status": status, "body": body }
+            }]
+        }))
+        .expect("fixture");
+        let transport = ReplayTransport::new(&fixture);
+        let source = Manifest::embedded()
+            .expect("manifest")
+            .source("scratch")
+            .expect("scratch source")
+            .clone();
+        check_scratch(&source, &transport, "acema").expect("check")
+    }
+
+    #[test]
+    fn scratch_needs_a_json_profile_for_a_verdict() {
+        assert_eq!(
+            scratch_outcome(200, r#"{"username":"acema"}"#).status,
+            Status::Taken
+        );
+        assert_eq!(
+            scratch_outcome(404, r#"{"code":"NotFound"}"#).status,
+            Status::Available
+        );
+        // An edge block or a changed payload must not read as taken or free.
+        assert_eq!(
+            scratch_outcome(200, "<html>Access Denied / Security Check</html>").status,
+            Status::Unknown
+        );
+        assert_eq!(
+            scratch_outcome(404, "<html>Not Found</html>").status,
+            Status::Unknown
+        );
     }
 
     #[test]

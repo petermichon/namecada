@@ -401,7 +401,7 @@ verdict.
 | Ko-fi | `ko-fi.com/%s` (namespace) | 200 taken / 404 free |
 | Kompasiana | `www.kompasiana.com/%s` (namespace) | 200 taken / 404 free |
 | Qiita | `qiita.com/%s` (namespace) | 200 taken / 404 free |
-| Scratch | `api.scratch.mit.edu/users/%s` (namespace)                  | 200 taken / 404 free      |
+| Scratch | `api.scratch.mit.edu/users/%s` (namespace)                  | 200 profile / 404 NotFound |
 | TabNews | `www.tabnews.com.br/%s` (namespace) | 200 taken / 404 free |
 | Tapas | `tapas.io/%s` (namespace) | 200 taken / 404 free |
 | Cash App | `cash.app/$%s` (namespace) | 200 taken / 404 free |
