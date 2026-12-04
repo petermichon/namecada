@@ -9,6 +9,9 @@ use crate::provider::{Error, HttpRequest, HttpResponse, Outcome, Provider, Statu
 
 pub const DEFAULT_ACCEPT: &str = "application/json";
 pub const HTML_ACCEPT: &str = "text/html";
+/// ANY_ACCEPT is for endpoints that content-negotiate strictly and only answer
+/// a wildcard (GitHub's signup check 406s a concrete type).
+pub const ANY_ACCEPT: &str = "*/*";
 /// USER_AGENT identifies the tool politely but carries no repository link, so
 /// it cannot be correlated with the author. Browser-shaped strings are worse
 /// than useless here: sites fingerprint the TLS stack too, and a Chrome claim
@@ -134,7 +137,19 @@ static SPECS: &[StatusSpec] = &[
     spec("openvsx", "https://open-vsx.org/api/%s"),
     spec("hackernoon", "https://hackernoon.com/u/%s"),
     spec("paragraph", "https://paragraph.com/@%s"),
-    spec("github", "https://api.github.com/users/%s"),
+    spec_with(
+        // The users API 404s reserved, suspended and recently-deleted names
+        // alike, so it cannot say "claimable". The signup check answers exactly
+        // that: 200 = available, 422 = not available (taken, reserved or held).
+        // Anything else (429, 404 if the path moves) stays unknown, never free.
+        "github",
+        "https://github.com/signup_check_new/username?value=%s",
+        CodeMap {
+            available: &[200],
+            taken: &[422],
+        },
+        ANY_ACCEPT,
+    ),
     spec_with(
         "bitbucket",
         "https://api.bitbucket.org/2.0/workspaces/%s",
@@ -1991,6 +2006,23 @@ mod tests {
             let outcome = provider.check("acema").expect("check");
             assert_eq!(outcome.status, Status::Unknown, "{code}");
             assert_eq!(outcome.detail, detail, "{code}");
+        }
+    }
+
+    #[test]
+    fn github_signup_check_answers_claimability() {
+        // The users API 404s reserved, suspended and deleted names, so only the
+        // signup check can say "claimable". 200 = free, 422 = not; a moved path
+        // (404) stays unknown rather than reading as available.
+        let url = "https://github.com/signup_check_new/username?value=acema";
+        for (code, expected) in [
+            (200, Status::Available),
+            (422, Status::Taken),
+            (404, Status::Unknown),
+        ] {
+            let provider = provider("github", fixture("github", url, code));
+            let outcome = provider.check("acema").expect("check");
+            assert_eq!(outcome.status, expected, "{code}");
         }
     }
 

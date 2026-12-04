@@ -552,8 +552,8 @@
       "url": "https://github.com/google",
       "urlTemplate": "https://github.com/%s",
       "paid": false,
-      "minLength": 2,
-      "maxLength": 0,
+      "minLength": 1,
+      "maxLength": 39,
       "keyed": false
     },
     {

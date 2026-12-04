@@ -38,7 +38,7 @@ verdict.
 | WordPress | `api.wordpress.org/plugins/info/1.2/?request[slug]={name}`     | 200/closed taken / 404 free |
 | WordPress.com | `{name}.wordpress.com/` (redirect not followed)              | 200/301 taken / 302 to `/typo/` free |
 | Open VSX  | `open-vsx.org/api/{name}` (namespace)                          | 200 taken / 404 free      |
-| GitHub    | `api.github.com/users/{name}`                                  | 200 taken / 404 free      |
+| GitHub    | `github.com/signup_check_new/username?value={name}` (`*/*` Accept) | 200 available / 422 not available |
 | GitLab    | `gitlab.com/api/v4/users?username=` + `/groups/{name}`         | user or group = taken     |
 | Bitbucket | `api.bitbucket.org/2.0/workspaces/{name}`                      | 200/403 taken / 404 free  |
 | Codeberg  | `codeberg.org/api/v1/users/{name}`                             | 200 taken / 404 body      |
@@ -523,7 +523,7 @@ successful answer as taken and an NXDOMAIN as free. Because that is a DNS
 lookup, the label is sent to the resolver — the same privacy exposure as
 looking the name up directly.
 
-GitHub users and organizations share a single namespace, so one `/users` lookup
+GitHub users and organizations share a single namespace, so one signup check
 covers both.
 
 ## Choosing a source

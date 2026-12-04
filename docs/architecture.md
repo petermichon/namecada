@@ -114,7 +114,8 @@ deadline cut is retried on the next page. A fresh entry is served without
 touching the network.
 
 This matters most for sources like GitHub and npm, which rate-limit
-unauthenticated requests (GitHub: 60/hour per IP).
+unauthenticated requests (GitHub's signup check throttles bursts with a 429, and
+npm has its own quota).
 
 ## Source selection
 

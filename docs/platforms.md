@@ -54,7 +54,7 @@ nothing, and a source that answers the same for every name is out either way.
 - [x] Hackage — ✅ — `hackage.haskell.org/package/{name}` (bare name resolves; status-only HTML)
 - [x] Clojars — ✅ — `clojars.org/api/artifacts/{name}` (single segment resolves)
 - [x] WordPress plugins/themes — ✅ — `api.wordpress.org/plugins/info/1.2`
-- [x] GitHub — ✅ — `api.github.com/users/{name}`
+- [x] GitHub — ✅ — `github.com/signup_check_new/username?value={name}` (keyless signup check, `Accept: */*`: 200 available / 422 not available. Reserved, suspended and recently-deleted names answer 422 — the users API 404s them, which cannot say "claimable". 1–39 characters per [GitHub's username rules](https://docs.github.com/en/enterprise-server@3.21/admin/managing-iam/iam-configuration-reference/username-considerations-for-external-authentication); anything but 200/422 stays unknown, so a moved or throttled endpoint never reads as free)
 - [x] Bluesky — ✅ — `bsky.social/xrpc/com.atproto.temp.checkHandleAvailability` (`{name}.bsky.social`); resolveHandle hides reserved/deactivated/over-length (max 18) handles
 - [x] Mastodon (`mastodon.social`) — ✅ — `/@{name}` profile (200/410 taken, 404 free; the lookup API hides suspended accounts as 404)
 - [x] GitLab — ✅ — `gitlab.com/api/v4/users?username={name}` (array body), then `/api/v4/groups/{name}` as a fallback

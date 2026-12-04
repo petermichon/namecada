@@ -7,22 +7,22 @@
   "url": "https://github.com/google",
   "paid": false,
   "status": "taken",
-  "durationMs": 414,
+  "durationMs": 367,
   "requests": [
     {
       "method": "GET",
-      "url": "https://api.github.com/users/google",
+      "url": "https://github.com/signup_check_new/username?value=google",
       "headers": {
-        "Accept": "application/json",
+        "Accept": "*/*",
         "Accept-Language": "en-US,en;q=0.9",
         "User-Agent": "namecada/1.0"
       },
       "response": {
-        "status": 200,
+        "status": 422,
         "headers": {
-          "Content-Type": "application/json; charset=utf-8"
+          "content-type": "text/fragment+html; charset=utf-8"
         },
-        "body": "{\"login\":\"google\",\"id\":1342004,\"node_id\":\"MDEyOk9yZ2FuaXphdGlvbjEzNDIwMDQ=\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/1342004?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/google\",\"html_url\":\"https://github.com/google\",\"followers_url\":\"https://api.github.com/users/google/followers\",\"following_url\":\"https://api.github.com/users/google/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/google/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/google/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/google/subscriptions\",\"organizations_url\":\"https://api.github.com/users/google/orgs\",\"repos_url\":\"https://api.github.com/users/google/repos\",\"events_url\":\"https://api.github.com/users/google/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/google/received_events\",\"type\":\"Organization\",\"user_view_type\":\"public\",\"site_admin\":false,\"name\":\"Google\",\"company\":null,\"blog\":\"https://opensource.google/\",\"location\":\"United States of America\",\"email\":\"opensource@google.com\",\"hireable\":null,\"bio\":\"Google ❤️ Open Source\",\"twitter_username\":\"GoogleOSS\",\"public_repos\":2945,\"public_gists\":0,\"followers\":82082,\"following\":0,\"created_at\":\"2012-01-18T01:30:18Z\",\"updated_at\":\"2025-06-28T19:58:20Z\"}",
+        "body": "<div class=\"m-1 js-nux-conditionally-remove-margin\">\n  <div class=\"mb-1 js-nux-conditionally-add-error\">\n    Username google is not available.\n  </div>\n    <div class=\"js-suggested-usernames-container \">\n    \n    <span >\n      google-droid,\n    </span>\n    <input type=\"hidden\" class=\"js-suggested-username\" name=\"suggested_usernames[]\" value=\"google-droid\">\n    \n    <span >\n      google883,\n    </span>\n    <input type=\"hidden\" class=\"js-suggested-username\" name=\"suggested_usernames[]\" value=\"google883\">\n    or\n    <span >\n      google628\n    </span>\n    <input type=\"hidden\" class=\"js-suggested-username\" name=\"suggested_usernames[]\" value=\"google628\">\n  are available.\n</div>\n\n</div>\n",
         "bodyEncoding": "utf8"
       }
     }
