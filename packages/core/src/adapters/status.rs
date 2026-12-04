@@ -1508,12 +1508,7 @@ static SPECS: &[StatusSpec] = &[
         DEFAULT_CODES,
         HTML_ACCEPT,
     ),
-    spec_with(
-        "scratch",
-        "https://scratch.mit.edu/users/%s/",
-        DEFAULT_CODES,
-        HTML_ACCEPT,
-    ),
+    spec("scratch", "https://api.scratch.mit.edu/users/%s"),
     spec_with(
         "tabnews",
         "https://www.tabnews.com.br/%s",
